@@ -38,6 +38,9 @@ export type Island = {
   /// a while after it folds, so a fold by accident costs nothing. Kept with no end while the
   /// island is open on it.
   kept: { tab: Tab; until: number | null } | null;
+  /// Summoned with an avatar standing for Kyuren, it waits in a peek for her to pull it open, and
+  /// opens by itself at this time if she has not.
+  pullBy: number | null;
   /// A chat has started on the voice tab, so it shows the conversation rather than the
   /// icosahedron, until the voice hotkey or the name brings the icosahedron back.
   chatting: boolean;
@@ -55,12 +58,16 @@ export const GLANCE = 5000;
 export const LATELY = 5 * 60_000;
 /// The page gone to is where the island opens again for this long after it folds.
 export const KEEP = 2 * 60_000;
+/// She pulls at a little over a second; one who has not by this time is not going to.
+export const PULL_WAIT = 2000;
 
 export type Event =
   | { type: "hover"; over: boolean }
   | { type: "tick" }
   | { type: "click" }
-  | { type: "summon" }
+  | { type: "summon"; drawn?: boolean }
+  /// The avatar has hold of the island and pulls it open.
+  | { type: "pulled" }
   | { type: "dismiss" }
   | { type: "alert"; id: string }
   | { type: "answered"; id: string }
@@ -98,6 +105,7 @@ export const INITIAL: Island = {
   home: null,
   lately: null,
   kept: null,
+  pullBy: null,
   chatting: false,
   enabled: TABS,
 };
@@ -143,7 +151,7 @@ export function preferred(s: Island, now: number): Tab {
 /// long as the island stays open; a place kept too long ago is forgotten.
 function opened(s: Island, tab: Tab, now: number): Island {
   const kept = s.kept && keeping(s, now) ? (s.kept.tab === tab ? { tab, until: null } : s.kept) : null;
-  return { ...s, mode: "open", tab, openAt: null, foldAt: null, lately: s.lately?.tab === tab ? null : s.lately, kept };
+  return { ...s, mode: "open", tab, openAt: null, foldAt: null, pullBy: null, lately: s.lately?.tab === tab ? null : s.lately, kept };
 }
 
 /// Something new on a page, which the next open is for.
@@ -155,7 +163,12 @@ function news(s: Island, tab: Tab, now: number): Island {
 /// whatever asked is stopped until it is answered and must not be out of sight.
 function folded(s: Island, now: number): Island {
   const kept = s.kept && s.kept.until === null ? { tab: s.kept.tab, until: now + KEEP } : s.kept;
-  return { ...s, mode: s.alerts.length > 0 ? "peek" : "hidden", visited: false, openAt: null, foldAt: null, kept };
+  return { ...s, mode: s.alerts.length > 0 ? "peek" : "hidden", visited: false, openAt: null, foldAt: null, pullBy: null, kept };
+}
+
+/// A summons opens on the voice tab, where what is said is shown.
+function summonedOpen(s: Island, now: number): Island {
+  return opened({ ...s, pullBy: null }, usable(s, "voice") ? "voice" : preferred(s, now), now);
 }
 
 export function next(s: Island, e: Event, now: number): Island {
@@ -170,6 +183,7 @@ export function next(s: Island, e: Event, now: number): Island {
     }
 
     case "tick": {
+      if (s.pullBy !== null && now >= s.pullBy) return summonedOpen(s, now);
       if (s.mode === "peek" && s.hovered && s.openAt !== null && now >= s.openAt) {
         return opened(s, preferred(s, now), now);
       }
@@ -183,11 +197,17 @@ export function next(s: Island, e: Event, now: number): Island {
     case "click":
       return s.mode === "peek" ? opened(s, preferred(s, now), now) : s;
 
-    case "summon":
-      return opened({ ...s, summoned: true, chatting: false }, usable(s, "voice") ? "voice" : preferred(s, now), now);
+    case "summon": {
+      const summoned = { ...s, summoned: true, chatting: false };
+      if (e.drawn && s.mode !== "open") return { ...summoned, mode: "peek", pullBy: now + PULL_WAIT, openAt: null, foldAt: null };
+      return summonedOpen(summoned, now);
+    }
+
+    case "pulled":
+      return s.pullBy === null ? s : summonedOpen(s, now);
 
     case "dismiss":
-      return { ...s, summoned: false };
+      return { ...s, summoned: false, pullBy: null };
 
     case "alert": {
       const alerts = s.alerts.includes(e.id) ? s.alerts : [...s.alerts, e.id];

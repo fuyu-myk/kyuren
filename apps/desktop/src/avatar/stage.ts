@@ -1,8 +1,9 @@
 import { AmbientLight, DirectionalLight, OrthographicCamera, Scene, WebGLRenderer } from "three";
 import type { Rect } from "@/avatar/rest";
-import type { View } from "@/avatar/view";
+import { frustumOf } from "@/avatar/view";
 
-export type Stage = { renderer: WebGLRenderer; scene: Scene; camera: OrthographicCamera };
+/// The frame is the part of the screen the canvas covers now.
+export type Stage = { renderer: WebGLRenderer; scene: Scene; camera: OrthographicCamera; frame: Rect | null };
 
 /// Toon shading reads light from one direction: too little of it and the whole figure falls into
 /// its shadow tone and looks grey.
@@ -19,17 +20,17 @@ export function makeStage(canvas: HTMLCanvasElement): Stage {
   sun.position.set(-1, 1, 1).normalize();
   scene.add(sun);
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
-  return { renderer, scene, camera };
+  return { renderer, scene, camera, frame: null };
 }
 
-/// Sizes the canvas to where she stands and frames her in it, feet on its bottom edge.
-export function frameFigure(stage: Stage, canvas: HTMLCanvasElement, rect: Rect, view: View): void {
-  stage.renderer.setSize(rect.width, rect.height);
-  canvas.style.transform = `translate(${rect.x}px, ${rect.y}px)`;
-  const height = view.height;
-  const width = height * (rect.width / rect.height);
-  const bottom = -height * 0.01;
-  Object.assign(stage.camera, { left: -width / 2, right: width / 2, top: bottom + height, bottom });
+/// The canvas cut to a frame on the screen, its camera showing that part of her world, resized only
+/// when the frame changes.
+export function showFrame(stage: Stage, canvas: HTMLCanvasElement, rect: Rect, scale: number): void {
+  const was = stage.frame;
+  if (!was || was.width !== rect.width || was.height !== rect.height) stage.renderer.setSize(rect.width, rect.height);
+  if (!was || was.x !== rect.x || was.y !== rect.y) canvas.style.transform = `translate(${rect.x}px, ${rect.y}px)`;
+  stage.frame = rect;
+  Object.assign(stage.camera, frustumOf(rect, scale));
   stage.camera.position.set(0, 0, 100);
   stage.camera.lookAt(0, 0, 0);
   stage.camera.updateProjectionMatrix();

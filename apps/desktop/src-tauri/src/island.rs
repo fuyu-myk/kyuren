@@ -288,7 +288,7 @@ fn place(app: &AppHandle, screen: &NSScreen) -> Option<Notch> {
         NSSize::new(PANEL_WIDTH, PANEL_HEIGHT),
     );
     panel.as_panel().setFrame_display(at, true);
-    crate::avatar::place(app, screen);
+    crate::avatar::place(app, screen, at.origin.x - frame.origin.x);
     let notch = notch_of(screen);
     if let Ok(mut held) = shared().lock() {
         held.notch = notch;
@@ -453,7 +453,8 @@ pub fn on_island(app: &AppHandle, at: (f64, f64)) -> bool {
 
 /// Where the island is drawn now, in the panel's points from its top left, for clicks and hover.
 #[tauri::command]
-pub fn island_rect(x: f64, y: f64, width: f64, height: f64) {
+pub fn island_rect(app: AppHandle, x: f64, y: f64, width: f64, height: f64) {
+    crate::avatar::island_moved(&app, x, y, width, height);
     if let Ok(mut held) = shared().lock() {
         held.island = if width > 0.0 && height > 0.0 { Some(Area { x, y, width, height }) } else { None };
     }

@@ -14,3 +14,23 @@ export function viewOf(span: Span): View {
   const side = Math.max(Math.abs(span.left), Math.abs(span.right));
   return { width: 2 * side * SWING, height: span.top * HEADROOM };
 }
+
+type Rect = { x: number; y: number; width: number; height: number };
+
+/// Her feet stand a little above the frame's bottom edge, so her soles are not cut.
+const FLOOR = 0.01;
+
+/// Her world is the model's own units, its y upward, laid over the screen at a scale in points per
+/// unit with the screen's top left at its origin.
+export function worldOf(point: { x: number; y: number }, scale: number): { x: number; y: number } {
+  return { x: point.x / scale, y: -point.y / scale };
+}
+
+/// What a camera shows of her world through a frame on the screen.
+export function frustumOf(rect: Rect, scale: number): { left: number; right: number; top: number; bottom: number } {
+  return { left: rect.x / scale, right: (rect.x + rect.width) / scale, top: -rect.y / scale, bottom: -(rect.y + rect.height) / scale };
+}
+
+export function restingFeet(rect: Rect): { x: number; y: number } {
+  return { x: rect.x + rect.width / 2, y: rect.y + rect.height * (1 - FLOOR) };
+}

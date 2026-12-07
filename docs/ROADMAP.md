@@ -538,12 +538,14 @@ speaks with.
 **Gate.**
 1. Chosen in settings, she appears with a summons at the bottom right and leaves with its end; the
    island draws no icosahedron while she stands for Kyuren, and a model that will not load gives
-   it back. *Tested, `src/avatar/*.test.ts`, `e2e/main.spec.ts` and `e2e/island.spec.ts`; not yet
-   seen on the built app.*
+   it back. *Tested, `src/avatar/*.test.ts`, `e2e/main.spec.ts` and `e2e/island.spec.ts`; seen on
+   the built app.*
 2. Her window reads nothing outside the avatars folder, and no other window reads through her
    scheme. *Tested, `src-tauri/src/avatar_files.rs`.*
 3. On her name she looks out from a corner chosen at random, pulls the island open and jumps to
-   the bottom right; when the island folds she hops off the screen. *Not yet built.*
+   the bottom right; when the island folds she hops off the screen. *Tested,
+   `src/avatar/entrance.test.ts`, `src/island/fsm.test.ts` and `e2e/island.spec.ts`, and seen in a
+   browser; not yet seen on the built app.*
 4. Her mouth makes the shapes of the sounds she speaks, not only their loudness. *Not yet built.*
 5. A reply carries a feeling her face shows and her voice speaks with, from a voice that keeps up
    in real time on this Mac. *Not yet built.*

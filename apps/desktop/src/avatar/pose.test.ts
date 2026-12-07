@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { blendPose, poseAt, type Pose } from "./pose.ts";
+import { blendPose, poseAt, raise, type Pose } from "./pose.ts";
 
 const spread = (poses: Pose[], pick: (pose: Pose) => number) => Math.max(...poses.map(pick)) - Math.min(...poses.map(pick));
 const over = (voice: Parameters<typeof poseAt>[1]) => Array.from({ length: 80 }, (_, at) => poseAt(at * 0.1, voice, 0));
@@ -31,4 +31,14 @@ test("going from one pose to another is a glide, not a cut", () => {
   assert.ok(Math.abs(half.head[2] - (from.head[2] + to.head[2]) / 2) < 1e-9);
   assert.deepEqual(blendPose(from, to, 0), from);
   assert.deepEqual(blendPose(from, to, 1), to);
+});
+
+test("raised, her arms go up from wherever they were, all the way only when fully raised", () => {
+  const pose = poseAt(1, "idle", 0);
+  assert.deepEqual(raise(pose, 0), pose);
+  const up = raise(pose, 1);
+  assert.ok(up.armL[2] > 1.8 && up.armR[2] < -1.8, "above her head");
+  const half = raise(pose, 0.5);
+  assert.ok(half.armL[2] > pose.armL[2] && half.armL[2] < up.armL[2]);
+  assert.deepEqual(up.head, pose.head, "nothing else moves");
 });

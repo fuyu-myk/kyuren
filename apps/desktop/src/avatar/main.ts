@@ -1,20 +1,21 @@
 import type { MMD } from "@moeru/three-mmd";
 import { closedAt, nextBlink, over, type Blink } from "@/avatar/blink";
 import { avatarChoice, modelToDraw, modelUrl, ORB, type Choice } from "@/avatar/choice";
+import { cornerOf, ENTERED, entering, leaving, PULL_AT, type Corner, type Edge, type Placement, type Screen } from "@/avatar/entrance";
 import { disposeFigure, loadFigureWithin, settle, spanOf } from "@/avatar/figure";
 import { CLOSED, mouthStep, vowelsOf, type Mouth } from "@/avatar/mouth";
-import { blendPose, poseAt, type Pose, type Voice } from "@/avatar/pose";
+import { blendPose, poseAt, raise, type Pose, type Voice } from "@/avatar/pose";
 import { restingRect, type Rect } from "@/avatar/rest";
 import { rigOf, type Rig } from "@/avatar/rig";
-import { frameFigure, makeStage } from "@/avatar/stage";
-import { viewOf, type View } from "@/avatar/view";
+import { makeStage, showFrame } from "@/avatar/stage";
+import { restingFeet, viewOf, worldOf, type View } from "@/avatar/view";
 import { command, insideTauri, on } from "@/island/channels";
 
 const SETTLE = 4;
-/// As long as the canvas takes to fade, after which nothing more is drawn.
-const FADING = 200;
 /// A model's own file is read in well under a second; one that takes this long is not coming.
 const LOAD_LIMIT = 30_000;
+/// For a model with no wrist bones, about where raised hands reach above the head.
+const REACH = 1.06;
 
 const canvas = document.getElementById("figure") as HTMLCanvasElement;
 const stage = makeStage(canvas);
@@ -23,16 +24,29 @@ interface Figure {
   mmd: MMD;
   rig: Rig;
   view: View;
+  /// The top of her head and of her raised hands above her feet, in her own units.
+  top: number;
+  reach: number;
   url: string;
   name: string;
 }
+
+/// What she is doing: nowhere to be seen, coming in from a corner, standing where she rests, or
+/// jumping off the screen. A summons brings her in; its end sends her off.
+type Act =
+  | { kind: "away" }
+  | { kind: "entering"; since: number; corner: Corner; pulled: boolean }
+  | { kind: "resting" }
+  | { kind: "leaving"; since: number; from: Placement };
 
 let clear: Rect = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
 let choice: Choice = ORB;
 let figure: Figure | undefined;
 let pending: { url: string } | undefined;
+let act: Act = { kind: "away" };
 let summoned = false;
-let hiddenAt = 0;
+let placed: Placement | undefined;
+let edge: Edge | undefined;
 let voice: Voice = "idle";
 let energy = 0;
 
@@ -55,18 +69,70 @@ function report(name: string, failure: unknown): void {
   void command("avatar_failed", { model: name, reason });
 }
 
-function layout(): void {
-  if (figure) frameFigure(stage, canvas, restingRect(clear, figure.view.width / figure.view.height), figure.view);
+/// Once, as she gets hold of the island: it waits in a peek until she does.
+function pull(): void {
+  void command("avatar_pull");
+}
+
+/// The screen as she moves over it, at the scale she rests at.
+function screenOf(one: Figure): { screen: Screen; rest: Rect; scale: number } {
+  const rest = restingRect(clear, one.view.width / one.view.height);
+  const scale = rest.height / one.view.height;
+  const screen = { width: window.innerWidth, height: window.innerHeight, rest: restingFeet(rest), tall: one.top * scale, reach: one.reach * scale };
+  return { screen, rest, scale };
+}
+
+/// Until the island says where its edge is, it is taken to be at the notch, the menu bar's depth.
+function edgeNow(): Edge {
+  return edge ?? { x: window.innerWidth / 2, bottom: clear.y };
+}
+
+function placementAt(now: number, screen: Screen): Placement | undefined {
+  if (act.kind === "away") return undefined;
+  if (act.kind === "resting") return { ...screen.rest, tilt: 0, arms: 0, whole: false };
+  const t = (now - act.since) / 1000;
+  if (act.kind === "entering") {
+    if (t >= PULL_AT && !act.pulled) {
+      act = { ...act, pulled: true };
+      pull();
+    }
+    const at = entering(t, act.corner, screen, edgeNow());
+    if (t >= ENTERED) act = { kind: "resting" };
+    return at;
+  }
+  const at = leaving(t, act.from, screen);
+  if (!at) {
+    act = { kind: "away" };
+    canvas.classList.remove("shown");
+  }
+  return at ?? undefined;
+}
+
+function put(one: Figure, at: Placement, rest: Rect, scale: number): void {
+  showFrame(stage, canvas, at.whole ? { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight } : rest, scale);
+  const feet = worldOf(at, scale);
+  one.mmd.mesh.position.set(feet.x, feet.y, 0);
+  one.mmd.mesh.rotation.set(0, 0, -at.tilt);
+  placed = at;
 }
 
 function letGo(): void {
   if (!figure) return;
   canvas.classList.remove("shown");
+  act = { kind: "away" };
   disposeFigure(figure.mmd);
   figure = undefined;
 }
 
-function appear(): void {
+/// From out of sight her hair is settled where she starts, so it does not swing in from where
+/// she last was.
+function enter(one: Figure): void {
+  const corner = cornerOf(Math.random());
+  act = { kind: "entering", since: performance.now(), corner, pulled: false };
+  const { screen, rest, scale } = screenOf(one);
+  put(one, entering(0, corner, screen, edgeNow()), rest, scale);
+  one.mmd.physics?.reset?.();
+  settle(one.mmd, () => one.rig.pose(pose));
   canvas.classList.add("shown");
   run();
 }
@@ -74,18 +140,29 @@ function appear(): void {
 function adopt(mmd: MMD, url: string, name: string): void {
   let rig: Rig;
   let view: View;
+  let top: number;
+  let reach: number;
   try {
     rig = rigOf(mmd);
     settle(mmd, () => rig.pose(pose));
-    view = viewOf(spanOf(mmd));
+    const span = spanOf(mmd);
+    view = viewOf(span);
+    top = span.top;
+    rig.pose(raise(pose, 1));
+    reach = rig.hands() ?? top * REACH;
+    rig.pose(pose);
   } catch (failure) {
     disposeFigure(mmd);
     throw failure;
   }
   stage.scene.add(mmd.mesh);
-  figure = { mmd, rig, view, url, name };
-  layout();
-  if (summoned) appear();
+  figure = { mmd, rig, view, top, reach, url, name };
+  // Called while she was still loading, the island was let open at once: she is simply there.
+  if (summoned) {
+    act = { kind: "resting" };
+    canvas.classList.add("shown");
+    run();
+  }
 }
 
 async function load(url: string, name: string, token: { url: string }): Promise<void> {
@@ -110,13 +187,19 @@ function prepare(): void {
   void load(url, choice.model?.name ?? "", token);
 }
 
-function draw(now: number, { mmd, rig }: Figure): void {
+function draw(now: number, one: Figure): void {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   const t = now / 1000;
+  const { screen, rest, scale } = screenOf(one);
+  const at = placementAt(now, screen);
+  if (!at) return;
+  const { mmd, rig } = one;
   mmd.beforeUpdate();
+  put(one, at, rest, scale);
   pose = blendPose(pose, poseAt(t, voice, energy), 1 - Math.exp(-dt * SETTLE));
-  rig.pose(pose);
+  rig.pose(raise(pose, at.arms));
+  mmd.mesh.updateMatrixWorld(true);
   mmd.update(dt);
   if (over(t, blink)) blink = nextBlink(t);
   mouth = mouthStep(mouth, energy, voice === "speaking", dt);
@@ -125,7 +208,7 @@ function draw(now: number, { mmd, rig }: Figure): void {
 }
 
 function frame(now: number): void {
-  if (!figure || (!summoned && now - hiddenAt > FADING)) {
+  if (!figure || act.kind === "away") {
     running = false;
     return;
   }
@@ -134,6 +217,7 @@ function frame(now: number): void {
   } catch (failure) {
     // A model that cannot be drawn would otherwise stand frozen; the icosahedron takes over.
     running = false;
+    act = { kind: "away" };
     canvas.classList.remove("shown");
     report(figure.name, failure);
     return;
@@ -150,13 +234,20 @@ function run(): void {
 
 function show(): void {
   summoned = true;
-  if (figure) appear();
-  else prepare();
+  if (figure && wanted()) return enter(figure);
+  // With nothing to come in, the island is not kept waiting for her.
+  if (wanted()) pull();
+  prepare();
 }
 
 function hide(): void {
   summoned = false;
-  hiddenAt = performance.now();
+  if (act.kind !== "entering" && act.kind !== "resting") return;
+  if (placed) {
+    act = { kind: "leaving", since: performance.now(), from: placed };
+    return;
+  }
+  act = { kind: "away" };
   canvas.classList.remove("shown");
 }
 
@@ -172,28 +263,24 @@ async function start(): Promise<void> {
   await on<Rect>("avatar:screen", (now) => {
     toldScreen = true;
     clear = now;
-    layout();
   });
   await on<Choice>("avatar:choice", (now) => {
     toldChoice = true;
     chosen(now);
+  });
+  await on<Rect>("avatar:island", (shape) => {
+    edge = { x: shape.x + shape.width / 2, bottom: shape.y + shape.height };
   });
   await on("island:summon", show);
   await on("island:dismiss", hide);
   await on<Voice>("orb:state", (now) => (voice = now));
   await on<number>("orb:energy", (now) => (energy = now));
   const [screen, first] = await Promise.all([command<Rect>("avatar_screen"), avatarChoice()]);
-  if (!toldScreen && screen && screen.width > 0) {
-    clear = screen;
-    layout();
-  }
+  if (!toldScreen && screen && screen.width > 0) clear = screen;
   // Loaded ahead of the first summons, so she appears the moment she is called.
   if (!toldChoice) chosen(first);
   if (!insideTauri()) {
-    window.addEventListener("resize", () => {
-      clear = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
-      layout();
-    });
+    window.addEventListener("resize", () => (clear = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight }));
     show();
   }
 }

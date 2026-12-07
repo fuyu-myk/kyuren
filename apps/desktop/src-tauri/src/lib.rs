@@ -109,6 +109,7 @@ pub fn run() {
             avatar::avatar_set,
             avatar::avatar_screen,
             avatar::avatar_failed,
+            avatar::avatar_pull,
             coding::coding_sessions,
             coding::coding_asks,
             coding::coding_detail,

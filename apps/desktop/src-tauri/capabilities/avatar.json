@@ -10,6 +10,7 @@
     "core:event:allow-unlisten",
     "allow-avatar-choice",
     "allow-avatar-failed",
+    "allow-avatar-pull",
     "allow-avatar-screen"
   ]
 }

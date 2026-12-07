@@ -224,13 +224,15 @@ export function Island() {
   }, [state.mode]);
 
   // Folded, to a peek or away, it gives the keyboard back, and a summons ends with it: the
-  // microphone is never left open with nothing on screen to say so.
+  // microphone is never left open with nothing on screen to say so. A peek waiting for the avatar
+  // to pull it open is a summons beginning, not one folded.
+  const waiting = state.pullBy !== null;
   useEffect(() => {
-    if (state.mode === "open") return;
+    if (state.mode === "open" || waiting) return;
     (document.activeElement as HTMLElement | null)?.blur();
     void command("island_focus", { on: false });
     if (state.summoned) void command("island_dismiss");
-  }, [state.mode, state.summoned]);
+  }, [state.mode, state.summoned, waiting]);
 
   useEffect(() => {
     const ticking = setInterval(() => dispatch({ type: "tick" }), 100);
@@ -283,8 +285,9 @@ export function Island() {
         era.current += 1;
         setAsking(false);
         tell({ type: "cleared" });
-        dispatch({ type: "summon" });
+        dispatch({ type: "summon", drawn: !orb.current });
       }),
+      on("island:pulled", () => dispatch({ type: "pulled" })),
       on("island:dismiss", () => dispatch({ type: "dismiss" })),
       on("island:away", () => dispatch({ type: "away" })),
       on<Tab[]>("island:tabs", (enabled) => setTabsSet(enabled)),

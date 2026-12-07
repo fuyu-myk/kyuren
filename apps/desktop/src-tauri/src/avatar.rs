@@ -197,9 +197,46 @@ pub fn clear_of(frame: (f64, f64, f64, f64), visible: (f64, f64, f64, f64)) -> C
     Clear { x: vx - x, y: (y + height) - (vy + vheight), width: vwidth, height: vheight }
 }
 
+/// The left edge of the island's panel in this one's points: the island's shape is told from there.
+static ISLAND_LEFT: Mutex<f64> = Mutex::new(0.0);
+
+/// A shape on the island's panel, in this panel's points; none while the island is not shown.
+#[derive(Serialize, Clone, Copy, Debug, PartialEq)]
+pub struct Shape {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+/// Both panels' tops are the screen's.
+pub fn shifted(island_left: f64, x: f64, y: f64, width: f64, height: f64) -> Option<Shape> {
+    (width > 0.0 && height > 0.0).then_some(Shape { x: island_left + x, y, width, height })
+}
+
+/// Told to her window as the island grows and folds, so she holds onto its edge as she pulls it.
+pub fn island_moved(app: &AppHandle, x: f64, y: f64, width: f64, height: f64) {
+    let left = ISLAND_LEFT.lock().map(|held| *held).unwrap_or_default();
+    let Some(shape) = shifted(left, x, y, width, height) else { return };
+    if let Err(failure) = app.emit_to(LABEL, "avatar:island", shape) {
+        eprintln!("kyuren avatar: {failure}");
+    }
+}
+
+/// Said by her window as she gets hold of the island: it waits in a peek until she pulls it open.
+#[tauri::command]
+pub fn avatar_pull(app: AppHandle) {
+    if let Err(failure) = app.emit_to(crate::island::LABEL, "island:pulled", ()) {
+        eprintln!("kyuren avatar: {failure}");
+    }
+}
+
 /// The whole of the screen the island is on, so she can be anywhere on it; nothing on it catches
-/// a click.
-pub fn place(app: &AppHandle, screen: &NSScreen) {
+/// a click. The island's panel is somewhere along its top.
+pub fn place(app: &AppHandle, screen: &NSScreen, island_left: f64) {
+    if let Ok(mut held) = ISLAND_LEFT.lock() {
+        *held = island_left;
+    }
     let Ok(panel) = app.get_webview_panel(LABEL) else { return };
     let frame = screen.frame();
     panel.as_panel().setFrame_display(frame, true);
@@ -297,5 +334,11 @@ mod tests {
         assert!(blames(&leia, "Leia"));
         assert!(!blames(&leia, "Other"), "a load of a model chosen before");
         assert!(!blames(&Choice { presence: ORB, model: None, failure: None }, "Leia"));
+    }
+
+    #[test]
+    fn the_islands_shape_is_told_from_her_panels_top_left_and_not_at_all_while_hidden() {
+        assert_eq!(shifted(316.0, 248.0, 0.0, 384.0, 38.0), Some(Shape { x: 564.0, y: 0.0, width: 384.0, height: 38.0 }));
+        assert_eq!(shifted(316.0, 0.0, 0.0, 0.0, 0.0), None);
     }
 }

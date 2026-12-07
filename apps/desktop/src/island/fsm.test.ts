@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GLANCE, HOLD, INITIAL, KEEP, LATELY, next, OPEN_GRACE, PEEK_GRACE, type Event, type Island } from "./fsm.ts";
+import { GLANCE, HOLD, INITIAL, KEEP, LATELY, next, OPEN_GRACE, PEEK_GRACE, PULL_WAIT, type Event, type Island } from "./fsm.ts";
 
 function run(events: Array<[number, Event]>, from: Island = INITIAL): Island {
   return events.reduce((state, [at, event]) => next(state, event, at), from);
@@ -280,4 +280,31 @@ test("a hover while something glances goes toward what glanced, even with a page
   assert.equal(done.tab, "coding");
   const after = run([[3000, { type: "notice" }], [3000 + GLANCE + 10, { type: "tick" }], [3000 + GLANCE + 20, { type: "hover", over: true }], [3000 + GLANCE + 20 + HOLD, { type: "tick" }]], kept);
   assert.equal(after.tab, "shelf", "once the glance is over, the page kept");
+});
+
+test("summoned with an avatar to pull it open, it waits in a peek until she does, on the voice tab", () => {
+  const waiting = run([[0, { type: "summon", drawn: true }], [500, { type: "tick" }]]);
+  assert.equal(waiting.mode, "peek");
+  assert.equal(waiting.summoned, true);
+  const pulled = next(waiting, { type: "pulled" }, 1100);
+  assert.equal(pulled.mode, "open");
+  assert.equal(pulled.tab, "voice");
+  assert.equal(next(pulled, { type: "pulled" }, 1200), pulled, "a second pull changes nothing");
+});
+
+test("an avatar that never pulls does not keep the island shut", () => {
+  const waiting = run([[0, { type: "summon", drawn: true }]]);
+  assert.equal(next(waiting, { type: "tick" }, PULL_WAIT - 1).mode, "peek");
+  assert.equal(next(waiting, { type: "tick" }, PULL_WAIT).mode, "open");
+});
+
+test("a summons ended before she pulls folds the peek and is not opened by a late pull or the wait running out", () => {
+  const ended = run([[0, { type: "summon", drawn: true }], [300, { type: "dismiss" }], [310, { type: "tick" }]]);
+  const later = run([[400, { type: "pulled" }], [PULL_WAIT + 10, { type: "tick" }], [PULL_WAIT + 10 + PEEK_GRACE, { type: "tick" }]], ended);
+  assert.equal(later.mode, "hidden");
+});
+
+test("already open, a summons with an avatar stays open", () => {
+  const open = run([[0, { type: "hover", over: true }], [HOLD, { type: "tick" }]]);
+  assert.equal(next(open, { type: "summon", drawn: true }, HOLD + 10).mode, "open");
 });

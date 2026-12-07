@@ -868,14 +868,22 @@ quick to open and slower to close, drifting between shapes; the microphone's lev
 same channel, so it moves only while she is the one speaking. Bones and morphs are found by the
 names every MMD model shares: 上半身, 首, 頭, 左腕 and 右腕, and まばたき, あ, い, う, え and お.
 
-**Presence.** She appears with a summons, at the bottom right of the part of the screen clear of
-the menu bar and the Dock with her feet on its edge, and fades with its end. Her frame is as wide
-as she reaches, measured once as she stands posed with her hair fallen, with a fifth more for hair
-and skirts to swing into, so no model is cut off at its sides. While she stands for
-Kyuren the island draws no icosahedron. A model that will not load within half a minute, or that
-fails as she is drawn, is said in settings with why, and the icosahedron stands in for it until a
-model is chosen again. A failure is put down only to the model that failed, so one still loading
-when another is chosen says nothing of the new one.
+**Presence.** A summons brings her in. Her head and shoulders come out of a corner chosen at
+random, leaning in from below the screen or hanging down from above it; she leaps across to the
+island, takes its bottom edge in both hands and pulls it open, hanging from the edge as it grows;
+then she drops to the bottom right of the part of the screen clear of the menu bar and the Dock,
+her feet on its edge, and rests there. The island waits in a peek until she pulls, and opens by
+itself if she has not after two seconds, so a window that failed never keeps it shut. Its end sends
+her jumping off the nearer side of the screen, and the next summons brings her in again. She moves
+in screen points over the whole screen while she moves and draws only her own frame at rest; her
+world is the model's own units laid over the screen, so her hair's springs swing with the jumps and
+her hair is settled wherever she starts out of sight. Her frame is as wide as she reaches, measured
+once as she stands posed with her hair fallen, with a fifth more for hair and skirts to swing into,
+so no model is cut off at its sides. While she stands for Kyuren the island draws no icosahedron. A
+model that will not load within half a minute, or that fails as she is drawn, is said in settings
+with why, and the icosahedron stands in for it until a model is chosen again. A failure is put down
+only to the model that failed, so one still loading when another is chosen says nothing of the new
+one.
 
 ## 10. Licensing of dependencies
 

@@ -9,8 +9,9 @@ export type Pose = { upper: Angles; neck: Angles; head: Angles; armL: Angles; ar
 const TAU = Math.PI * 2;
 /// Fifteen breaths a minute.
 const BREATH = 4;
-/// Arms down at her sides from the model's spread rest.
+/// Arms down at her sides from the model's spread rest, and held straight up above her head.
 const ARMS_DOWN = 0.8;
+const ARMS_UP = 2.0;
 
 /// Where she holds herself at a moment, for what Kyuren is doing: breathing and swaying always,
 /// leaning in to listen, tilting her head to think, and nodding with her own voice.
@@ -46,4 +47,11 @@ export function blendPose(a: Pose, b: Pose, k: number): Pose {
     armL: mixed(a.armL, b.armL, k),
     armR: mixed(a.armR, b.armR, k),
   };
+}
+
+/// Her arms raised from where they were toward straight up, by an amount from none to all the way.
+export function raise(pose: Pose, amount: number): Pose {
+  if (amount <= 0) return pose;
+  const toward = (angles: Angles, up: number): Angles => [angles[0], angles[1], angles[2] + (up - angles[2]) * Math.min(1, amount)];
+  return { ...pose, armL: toward(pose.armL, ARMS_UP), armR: toward(pose.armR, -ARMS_UP) };
 }

@@ -18,6 +18,14 @@ async function emit(page: Page, name: string, payload: unknown): Promise<void> {
   );
 }
 
+/// An avatar chosen to stand for Kyuren, once the island has heard so and put its icosahedron away.
+async function avatarChosen(page: Page): Promise<void> {
+  const face = page.locator("canvas.face");
+  await expect(face).toBeVisible();
+  await emit(page, "avatar:choice", { presence: "avatar", model: { name: "Leia", file: "leia.pmx" }, failure: null });
+  await expect(face).toBeHidden();
+}
+
 async function opened(page: Page): Promise<void> {
   await send(page, "hover");
   await expect(page.locator(".tabs.shown")).toBeVisible();
@@ -76,6 +84,25 @@ test("an avatar standing for Kyuren takes the icosahedron's place, and one that 
   await expect(face).toBeVisible();
   await emit(page, "avatar:choice", { presence: "orb", model: null, failure: null });
   await expect(face).toBeVisible();
+});
+
+test("summoned with an avatar standing for Kyuren, the island waits in a peek for her to pull it open, the summons kept", async ({ page }) => {
+  await avatarChosen(page);
+  await emit(page, "island:summon", null);
+  await page.waitForTimeout(500);
+  await expect(page.locator(".tabs.shown")).toHaveCount(0);
+  const drawn = (await commanded(page, "island_rect")).at(-1) as { height: number };
+  expect(drawn.height, "a peek at the notch").toBeLessThan(60);
+  expect(await commanded(page, "island_dismiss"), "a peek waiting for her does not end the summons").toEqual([]);
+  await emit(page, "island:pulled", null);
+  await expect(page.locator(".tabs.shown")).toBeVisible();
+  await expect(page.locator(".tabs .tab[title='voice']")).toHaveClass(/\bon\b/);
+});
+
+test("an avatar that never pulls the island open does not keep it shut", async ({ page }) => {
+  await avatarChosen(page);
+  await emit(page, "island:summon", null);
+  await expect(page.locator(".tabs.shown")).toBeVisible({ timeout: 4_000 });
 });
 
 test("every session is listed, past what fits, and only Claude Code's open", async ({ page }) => {
