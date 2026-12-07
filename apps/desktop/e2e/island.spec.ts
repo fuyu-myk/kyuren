@@ -66,6 +66,18 @@ test("a hover held on the notch opens the island on its tabs", async ({ page }) 
   await expect(page.locator(".tabs .tab")).not.toHaveCount(0);
 });
 
+test("an avatar standing for Kyuren takes the icosahedron's place, and one that could not be shown gives it back", async ({ page }) => {
+  const face = page.locator("canvas.face");
+  await expect(face).toBeVisible();
+  const leia = { name: "Leia", file: "leia.pmx" };
+  await emit(page, "avatar:choice", { presence: "avatar", model: leia, failure: null });
+  await expect(face).toBeHidden();
+  await emit(page, "avatar:choice", { presence: "avatar", model: leia, failure: "the model would not load" });
+  await expect(face).toBeVisible();
+  await emit(page, "avatar:choice", { presence: "orb", model: null, failure: null });
+  await expect(face).toBeVisible();
+});
+
 test("every session is listed, past what fits, and only Claude Code's open", async ({ page }) => {
   const projects = ["kyuren", "website", "notes", "thesis", "dotfiles", "api", "mobile", "scripts", "papers"];
   await opened(page);

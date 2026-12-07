@@ -10,6 +10,12 @@ importers:
 
   apps/desktop:
     dependencies:
+      '@moeru/three-mmd':
+        specifier: 0.2.0-beta.3
+        version: 0.2.0-beta.3(@types/three@0.187.0)(three@0.187.0)
+      '@moeru/three-mmd-physics-springbone':
+        specifier: 0.2.0-beta.3
+        version: 0.2.0-beta.3(@moeru/three-mmd@0.2.0-beta.3(@types/three@0.187.0)(three@0.187.0))(@types/three@0.187.0)(three@0.187.0)
       '@tauri-apps/api':
         specifier: ^2
         version: 2.11.1
@@ -28,6 +34,9 @@ importers:
       thinking-orbs:
         specifier: ^0.3.1
         version: 0.3.1(react@19.3.0)
+      three:
+        specifier: 0.187.0
+        version: 0.187.0
     devDependencies:
       '@playwright/test':
         specifier: 1.63.0
@@ -44,6 +53,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.1.6
         version: 19.3.0(@types/react@19.3.0)
+      '@types/three':
+        specifier: 0.187.0
+        version: 0.187.0
       '@vitejs/plugin-react':
         specifier: ^6.0.2
         version: 6.1.1(vite@8.3.0(@types/node@26.5.1))
@@ -106,8 +118,41 @@ packages:
     resolution: {integrity: sha512-yukP2tbcQQErG5gLCMBGvpvb/rM3D3KlTKG6eKKOdNHLHqtNNDEeBxdYrY/JL+O76B2ig5dXY19H/f1HFSvRiQ==}
     engines: {node: '>=22'}
 
+  '@dimforge/rapier3d-compat@0.12.0':
+    resolution: {integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==}
+
+  '@moeru/three-mmd-physics-springbone@0.2.0-beta.3':
+    resolution: {integrity: sha512-XFU3lu8Qpx+snaSLIgEMq0q73PcTtg1rK4dZwXNzSr/g6JdTnnKpYauDrqwkTWWUL5YtSEfqpuO4+rUiOc5HPg==}
+    peerDependencies:
+      '@moeru/three-mmd': ^0.2.0-beta.3
+      '@types/three': '>=0.184.0'
+      three: '>=0.184.0'
+
+  '@moeru/three-mmd@0.2.0-beta.3':
+    resolution: {integrity: sha512-HdkMY/sv3W435Rtu458FKIIs6gve8OtsqjYVSATau1bnsHmAuXwD1U1zZ1FdzDkRyke81fIn7rS+SY+cWVrOxg==}
+    peerDependencies:
+      '@types/three': '>=0.184.0'
+      three: '>=0.184.0'
+
   '@oxc-project/types@0.149.0':
     resolution: {integrity: sha512-Efcc+iF0j3Bf67YjEqIqWXbX5XddXoK/Mw4K1/JuXwRCZ8N16VR7iT23nlCc9XrveFVh/E5Rqs2StT0V8v9LdA==}
+
+  '@pixiv/three-vrm-springbone@3.6.1':
+    resolution: {integrity: sha512-eS4d6mX21qqwg78p50s4nuHNXo/hGBPHEipikWXXX2hreV5SexXPlkQ4RB+xplQBJF8szi5Vw8RIMeSmM72h5Q==}
+    peerDependencies:
+      three: '>=0.137'
+
+  '@pixiv/types-vrm-0.0@3.6.1':
+    resolution: {integrity: sha512-pSXTASoT0w/NIVMm3Bif6FbWzTeb+XmoWVHPQaIm2s9F1t0cd+utN3oydwom05a06/Q56/+myWmYhIbdn5Lufg==}
+
+  '@pixiv/types-vrmc-springbone-1.0@3.6.1':
+    resolution: {integrity: sha512-8Je7qq/uFUrymlTrKH6RGK//d0OvNBwR7mWI0YOCztzaW6CXxZ6T2BPx/K2fgbbl1PkqZ5tM7WxAod6Axm2tgA==}
+
+  '@pixiv/types-vrmc-springbone-extended-collider-1.0@3.6.1':
+    resolution: {integrity: sha512-7SKLiiDA+BkDNsoJDBh/Ay62vyuwBH1ehl00UwBsXjdCcJIIrf5gMDSW0jdPzu7hVwBNrNyFjlreDGLzrK+8XQ==}
+
+  '@pixiv/types-vrmc-springbone-limit-1.0@3.6.1':
+    resolution: {integrity: sha512-yQ2AwRLgNL/KxPsxq4noGdLDHgS8eVoyTtkgh7eC5p/Ao3YeuMG3b8I5M4RO1Bg9Ffl/LYnldsNyPxAcKoskBg==}
 
   '@playwright/test@1.63.0':
     resolution: {integrity: sha512-oxMK4vllB9RK5NQ2l1pq1IfOf2AvnEuj/vYGDj0H2nMtmtZpKtCwt/l00GEO6xjGfpBNAvjovvYdCm50dRQkpQ==}
@@ -301,6 +346,9 @@ packages:
   '@tauri-apps/plugin-global-shortcut@2.3.2':
     resolution: {integrity: sha512-UReHNXrLvpEjylE4jb4oCYiy96uRykPUthoCQCmRXYrd5hs5X9DrW+qOn7GLW57EJN4tdK8bgK5twBTz2NOxzA==}
 
+  '@tweenjs/tween.js@23.1.3':
+    resolution: {integrity: sha512-vJmvvwFxYuGnF2axRtPYocag6Clbb5YS7kLL+SO/TeVFzHqDIWrNKYtcsPMibjDx9O+bu+psAy9NKfWklassUA==}
+
   '@types/node@26.5.1':
     resolution: {integrity: sha512-CzNm2FezW4VR/LjG6yUdiEgLE/rAQ9Slj5gCu/C2VrdcW7I0ahNZ8DRbHT7zOZ6r3ONgd/bsQIeSaoDGrd1C6g==}
 
@@ -311,6 +359,15 @@ packages:
 
   '@types/react@19.3.0':
     resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
+
+  '@types/stats.js@0.17.4':
+    resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
+
+  '@types/three@0.187.0':
+    resolution: {integrity: sha512-v+vKNarUtk4n2QRZ4+CN5ygMM0ARUjXjIQl0R/unMUfmStFeVqGbgqarbrpoGTXRZoulSH16ePrVJVxPJEbMUA==}
+
+  '@types/webxr@0.5.24':
+    resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
 
   '@vercel/oidc@3.2.0':
     resolution: {integrity: sha512-UycprH3T6n3jH0k44NHMa7pnFHGu/N05MjojYr+Mc6I7obkoLIJujSWwin1pCvdy/eOxrI/l3uDLQsmcrOb4ug==}
@@ -360,6 +417,9 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
+
+  fflate@0.8.3:
+    resolution: {integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==}
 
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
@@ -443,6 +503,9 @@ packages:
     resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
     engines: {node: '>= 12.0.0'}
 
+  meshoptimizer@1.1.1:
+    resolution: {integrity: sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==}
+
   nanoid@3.3.19:
     resolution: {integrity: sha512-Y2tUNy4ouw6tq5oDSKeQYGOyhkUBhNOcGV/02KC+6kd9eDGqdZd++mjMiIDilrBYvjEnCYvVtsuHCuP+okSfug==}
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
@@ -494,6 +557,9 @@ packages:
     resolution: {integrity: sha512-3BG1aeB1RUTxItCml/BBuIz5JRM4kZqGuyx+vouv0fXTtcR9ZNoKjWGneHPx94y74GxgArwJZ1qbJR5dt54kSw==}
     peerDependencies:
       react: '>=18.0.0'
+
+  three@0.187.0:
+    resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
 
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
@@ -591,7 +657,37 @@ snapshots:
     dependencies:
       json-schema: 0.4.0
 
+  '@dimforge/rapier3d-compat@0.12.0': {}
+
+  '@moeru/three-mmd-physics-springbone@0.2.0-beta.3(@moeru/three-mmd@0.2.0-beta.3(@types/three@0.187.0)(three@0.187.0))(@types/three@0.187.0)(three@0.187.0)':
+    dependencies:
+      '@moeru/three-mmd': 0.2.0-beta.3(@types/three@0.187.0)(three@0.187.0)
+      '@pixiv/three-vrm-springbone': 3.6.1(three@0.187.0)
+      '@types/three': 0.187.0
+      three: 0.187.0
+
+  '@moeru/three-mmd@0.2.0-beta.3(@types/three@0.187.0)(three@0.187.0)':
+    dependencies:
+      '@types/three': 0.187.0
+      three: 0.187.0
+
   '@oxc-project/types@0.149.0': {}
+
+  '@pixiv/three-vrm-springbone@3.6.1(three@0.187.0)':
+    dependencies:
+      '@pixiv/types-vrm-0.0': 3.6.1
+      '@pixiv/types-vrmc-springbone-1.0': 3.6.1
+      '@pixiv/types-vrmc-springbone-extended-collider-1.0': 3.6.1
+      '@pixiv/types-vrmc-springbone-limit-1.0': 3.6.1
+      three: 0.187.0
+
+  '@pixiv/types-vrm-0.0@3.6.1': {}
+
+  '@pixiv/types-vrmc-springbone-1.0@3.6.1': {}
+
+  '@pixiv/types-vrmc-springbone-extended-collider-1.0@3.6.1': {}
+
+  '@pixiv/types-vrmc-springbone-limit-1.0@3.6.1': {}
 
   '@playwright/test@1.63.0':
     dependencies:
@@ -703,6 +799,8 @@ snapshots:
     dependencies:
       '@tauri-apps/api': 2.11.1
 
+  '@tweenjs/tween.js@23.1.3': {}
+
   '@types/node@26.5.1':
     dependencies:
       undici-types: 8.9.0
@@ -714,6 +812,19 @@ snapshots:
   '@types/react@19.3.0':
     dependencies:
       csstype: 3.2.3
+
+  '@types/stats.js@0.17.4': {}
+
+  '@types/three@0.187.0':
+    dependencies:
+      '@dimforge/rapier3d-compat': 0.12.0
+      '@tweenjs/tween.js': 23.1.3
+      '@types/stats.js': 0.17.4
+      '@types/webxr': 0.5.24
+      fflate: 0.8.3
+      meshoptimizer: 1.1.1
+
+  '@types/webxr@0.5.24': {}
 
   '@vercel/oidc@3.2.0': {}
 
@@ -740,6 +851,8 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
+
+  fflate@0.8.3: {}
 
   fsevents@2.3.3:
     optional: true
@@ -795,6 +908,8 @@ snapshots:
       lightningcss-win32-arm64-msvc: 1.33.0
       lightningcss-win32-x64-msvc: 1.33.0
 
+  meshoptimizer@1.1.1: {}
+
   nanoid@3.3.19: {}
 
   picocolors@1.1.1: {}
@@ -848,6 +963,8 @@ snapshots:
   thinking-orbs@0.3.1(react@19.3.0):
     dependencies:
       react: 19.3.0
+
+  three@0.187.0: {}
 
   tinyglobby@0.2.17:
     dependencies:

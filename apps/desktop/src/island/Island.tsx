@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { resolvePermission, type PermissionRequest } from "@/agent";
+import { avatarChoice, orbShown, type Choice } from "@/avatar/choice";
 import type { Firing } from "@/ambient";
 import { command, insideTauri, on, onCarried, type Notch, type Voice as Speaking } from "@/island/channels";
 import { drawFace } from "@/island/drawFace";
@@ -123,6 +124,9 @@ export function Island() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const motion = useRef(still(target("hidden", GUESS)));
   const face = useRef(FACE);
+  /// The icosahedron is drawn unless an avatar stands for Kyuren instead.
+  const orb = useRef(true);
+  const [orbVisible, setOrbVisible] = useState(true);
   const grownInto = useRef<Mode | null>(null);
   const sent = useRef({ x: 0, y: 0, width: 0, height: 0 });
   const energy = useRef(0);
@@ -177,7 +181,7 @@ export function Island() {
 
       const place = placeOf({ open: s.mode === "open", ready: into === "open", tab: s.tab, chatting: s.chatting });
       face.current = stepFace(face.current, place, v, energy.current, dt);
-      if (canvas.current) drawFace(canvas.current, face.current, faceAt(n), FACE_SIZE, closed);
+      if (canvas.current && orb.current) drawFace(canvas.current, face.current, faceAt(n), FACE_SIZE, closed);
 
       if (resting && atRest(face.current)) {
         running.current = false;
@@ -199,7 +203,7 @@ export function Island() {
 
   useEffect(() => {
     wake();
-  }, [wake, state.mode, notch, voice, state.tab, state.chatting, state.doneUntil]);
+  }, [wake, state.mode, notch, voice, state.tab, state.chatting, state.doneUntil, orbVisible]);
 
   // A turn's end is told for as long as it holds the island out, and then the line goes and the
   // peek draws back in, whatever else still holds it.
@@ -260,7 +264,18 @@ export function Island() {
   }, [dispatch]);
 
   useEffect(() => {
+    let told = false;
+    const chosen = (choice: Choice) => {
+      orb.current = orbShown(choice);
+      setOrbVisible(orb.current);
+    };
+    // A choice told while the first was still being asked for is the newer of the two.
+    void avatarChoice().then((first) => told || chosen(first));
     const stops = [
+      on<Choice>("avatar:choice", (now) => {
+        told = true;
+        chosen(now);
+      }),
       on<Notch>("island:screen", (found) => setNotch(found)),
       on<boolean>("island:hover", (over) => dispatch({ type: "hover", over })),
       // The hotkey or the name: the icosahedron comes back, and the conversation starts over.
@@ -607,7 +622,7 @@ export function Island() {
           </defs>
           <path ref={fill} className="fill" fill="url(#glass)" onClick={() => dispatch({ type: "click" })} />
         </svg>
-        <canvas ref={canvas} className="face" style={{ width: PANEL_WIDTH, height: PANEL_HEIGHT }} />
+        <canvas ref={canvas} className="face" style={{ width: PANEL_WIDTH, height: PANEL_HEIGHT, visibility: orbVisible ? "visible" : "hidden" }} />
         <svg className="shape rim" width={PANEL_WIDTH} height={PANEL_HEIGHT} viewBox={`0 0 ${PANEL_WIDTH} ${PANEL_HEIGHT}`}>
           <defs>
             <linearGradient id="notch-band" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={OPEN_HEIGHT}>

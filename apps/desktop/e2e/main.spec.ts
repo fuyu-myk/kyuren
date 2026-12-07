@@ -19,6 +19,7 @@ function standIn(): void {
   };
   let keys: string[] = [];
   let expired = ["google"];
+  const models = [{ name: "Leia", file: "leia.pmx" }];
   let next = 1;
   Object.assign(window, {
     __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: (_event: string, id: number) => callbacks.delete(id) },
@@ -65,6 +66,13 @@ function standIn(): void {
           return null;
         }
         if (cmd === "skill_approve") return { approved: false };
+        if (cmd === "avatar_models") return models;
+        if (cmd === "avatar_choice") return { presence: "orb", model: null, failure: null };
+        if (cmd === "avatar_set") {
+          const model = models.find((one) => one.name === args.model);
+          if (args.presence === "avatar" && !model) throw "there is no model yet: put a folder holding a .pmx model in ~/.kyuren/avatars";
+          return { presence: args.presence, model: model ?? null, failure: null };
+        }
         if (cmd === "island_visualizer") return false;
         if (cmd === "island_visualizer_set") return args.on;
         if (cmd === "notion_todos" || cmd === "notion_todos_choose") {
@@ -358,6 +366,19 @@ test("the island's week begins on Sunday, or on Monday once chosen in settings",
 });
 
 
+
+test("Kyuren appears as the icosahedron, or as an avatar from the models folder once chosen, and says why one could not be shown", async ({ page }) => {
+  await page.locator(".rail").getByRole("button", { name: "system" }).click();
+  const appears = page.getByRole("combobox", { name: "when called, Kyuren appears as" });
+  await expect(appears).toHaveValue("");
+  await appears.selectOption("Leia");
+  expect((await calledWith(page, "avatar_set")).map((one) => one.args)).toEqual([{ presence: "avatar", model: "Leia" }]);
+  await expect(appears).toHaveValue("Leia");
+  await emit(page, "avatar:choice", { presence: "avatar", model: { name: "Leia", file: "leia.pmx" }, failure: "the model would not load" });
+  await expect(page.getByText("Leia could not be shown, so the icosahedron stands in: the model would not load")).toBeVisible();
+  await appears.selectOption("");
+  await expect(appears).toHaveValue("");
+});
 
 test("the music widget draws the music once switched on in settings, and the settings follow a click on the cover", async ({ page }) => {
   await page.locator(".rail").getByRole("button", { name: "system" }).click();

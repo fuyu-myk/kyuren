@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "avatar",
+  "description": "The avatar standing for Kyuren.",
+  "windows": [
+    "avatar"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-avatar-choice",
+    "allow-avatar-failed",
+    "allow-avatar-screen"
+  ]
+}

@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { blendPose, poseAt, type Pose } from "./pose.ts";
+
+const spread = (poses: Pose[], pick: (pose: Pose) => number) => Math.max(...poses.map(pick)) - Math.min(...poses.map(pick));
+const over = (voice: Parameters<typeof poseAt>[1]) => Array.from({ length: 80 }, (_, at) => poseAt(at * 0.1, voice, 0));
+
+test("at rest she breathes and sways, never still and never far", () => {
+  const poses = over("idle");
+  assert.ok(spread(poses, (pose) => pose.upper[0]) > 0.005, "breathing");
+  assert.ok(spread(poses, (pose) => pose.head[1]) > 0.05, "looking about");
+  for (const pose of poses) for (const angle of [...pose.upper, ...pose.head, ...pose.neck]) assert.ok(Math.abs(angle) < 0.45);
+});
+
+test("listening, thinking and speaking each hold the head differently, so the state shows without a word", () => {
+  const mean = (poses: Pose[], pick: (pose: Pose) => number) => poses.reduce((sum, pose) => sum + pick(pose), 0) / poses.length;
+  const listening = over("listening");
+  const thinking = over("thinking");
+  const idle = over("idle");
+  assert.ok(mean(listening, (pose) => pose.upper[0]) - mean(idle, (pose) => pose.upper[0]) > 0.02, "leaning in to listen");
+  assert.ok(Math.abs(mean(thinking, (pose) => pose.head[2])) > 0.06, "a tilt of the head while thinking");
+  const quiet = poseAt(2, "speaking", 0);
+  const loud = poseAt(2, "speaking", 1);
+  assert.notDeepEqual(quiet.head, loud.head, "the voice moves the head");
+});
+
+test("going from one pose to another is a glide, not a cut", () => {
+  const from = poseAt(0, "idle", 0);
+  const to = poseAt(0, "thinking", 0);
+  const half = blendPose(from, to, 0.5);
+  assert.ok(Math.abs(half.head[2] - (from.head[2] + to.head[2]) / 2) < 1e-9);
+  assert.deepEqual(blendPose(from, to, 0), from);
+  assert.deepEqual(blendPose(from, to, 1), to);
+});

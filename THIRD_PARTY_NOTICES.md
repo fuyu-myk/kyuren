@@ -41,6 +41,8 @@ used.
   (hexgrad, Apache License 2.0) and Silero VAD (Silero Team, MIT), as converted and published by
   FluidInference.
 - **ONNX Runtime** (Microsoft, MIT).
+- **Avatar models** a user puts in `~/.kyuren/avatars` are their own, under whatever terms their
+  makers give. None is included in this repository or distributed with Kyuren.
 - The npm packages and Rust crates in `pnpm-lock.yaml` and the `Cargo.lock` files, each under its
   own licence: MIT, Apache License 2.0, BSD, ISC and Unicode 3.0, and the Mozilla Public Licence
   2.0 for a few crates Tauri depends on (`cssparser`, `cssparser-macros`, `selectors`,

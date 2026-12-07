@@ -28,6 +28,7 @@ const COMMANDS: &[&str] = &[
     "playbook_invoke", "research_notes", "research_read", "web_engine",
     "web_engine_set", "web_fallback_set", "web_search_try",
     "island_visualizer", "island_visualizer_set", "music_hear",
+    "avatar_choice", "avatar_models", "avatar_set", "avatar_screen", "avatar_failed",
     "skill_keys_held", "expired_connections",
 ];
 

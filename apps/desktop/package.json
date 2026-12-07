@@ -14,12 +14,15 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@moeru/three-mmd": "0.2.0-beta.3",
+    "@moeru/three-mmd-physics-springbone": "0.2.0-beta.3",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "^2.7.3",
     "@tauri-apps/plugin-global-shortcut": "~2.3.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "thinking-orbs": "^0.3.1"
+    "thinking-orbs": "^0.3.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
@@ -27,6 +30,7 @@
     "@types/node": "^26.5.1",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
+    "@types/three": "0.187.0",
     "@vitejs/plugin-react": "^6.0.2",
     "typescript": "~6.0.3",
     "vite": "^8.0.16"

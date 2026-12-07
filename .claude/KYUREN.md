@@ -838,6 +838,43 @@ while everything around it, the halo, the wireframe and the rays, stays on the p
 The white centre is not decoration. Without it the pink has nothing to glow against and reads as
 a flat wash rather than as light.
 
+### 9.5 The avatar
+
+Kyuren may appear as an avatar instead of the icosahedron, as chosen in settings. The avatar is a
+model the user brings: a folder holding an MMD model (`.pmx`) and its textures, put in
+`~/.kyuren/avatars`. Models carry their makers' terms, which commonly forbid redistribution, so
+none is part of this repository and nothing of one is ever written into it.
+
+**Window.** A panel over the whole of the screen the island is on, one level above the island so
+that what she holds of it is seen in front of it, on every Space, letting every click through to
+what is beneath, ordered on screen once and kept there as the island is, and drawn only while she
+is shown. Her model and textures reach it through the app's own `kyuren-avatar` scheme, which
+answers that window and no other, and serves only files inside the avatars folder, refusing any
+path or link that leads out of it. A texture named in another case than its file is still found,
+as models made on Windows often name them.
+
+**Drawing.** three.js with `@moeru/three-mmd` and its spring physics, which turns the rigid bodies
+a model was made with into springs for its hair and clothes. The Bullet physics it also offers is
+under the zlib licence, outside section 10's list. Toon shading needs a strong light from the
+front left, or the whole figure falls into its shadow tone and reads grey. Textures are shrunk to
+1024 on a side as they load: a model's own are often many and 2048 square, which would hold half a
+gigabyte of graphics memory for a figure a few hundred points tall.
+
+**Motion.** Every frame she breathes, fifteen times a minute, sways and looks about. She leans in
+to listen, tilts her head to think, and nods with her own voice, so what Kyuren is doing reads at a
+glance as it does on the icosahedron. She blinks irregularly, every 2.6 to 5 seconds, a quarter of
+the time halfway and a quarter of the time twice. Her mouth follows the loudness of her own voice,
+quick to open and slower to close, drifting between shapes; the microphone's level comes on the
+same channel, so it moves only while she is the one speaking. Bones and morphs are found by the
+names every MMD model shares: 上半身, 首, 頭, 左腕 and 右腕, and まばたき, あ, い, う, え and お.
+
+**Presence.** She appears with a summons, at the bottom right of the part of the screen clear of
+the menu bar and the Dock with her feet on its edge, and fades with its end. While she stands for
+Kyuren the island draws no icosahedron. A model that will not load within half a minute, or that
+fails as she is drawn, is said in settings with why, and the icosahedron stands in for it until a
+model is chosen again. A failure is put down only to the model that failed, so one still loading
+when another is chosen says nothing of the new one.
+
 ## 10. Licensing of dependencies
 
 Because this repository will be published:

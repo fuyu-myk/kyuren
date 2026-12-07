@@ -15,6 +15,7 @@ export default defineConfig({
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         mind: fileURLToPath(new URL("./mind.html", import.meta.url)),
         island: fileURLToPath(new URL("./island.html", import.meta.url)),
+        avatar: fileURLToPath(new URL("./avatar.html", import.meta.url)),
       },
     },
   },

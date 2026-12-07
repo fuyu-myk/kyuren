@@ -520,6 +520,34 @@ may call only the commands its own code calls, and the reader none at all.
    in part, On the built app: nothing failed for want of a permission. That each may call exactly
    its own, and the reader none, is tested, `src/windows.test.ts`.*
 
+## Phase 8: The Avatar
+
+### Stage 16: The Avatar
+
+**Goal.** Kyuren can appear as an anime figure the user brings, who comes when called, opens the
+island, and answers with a face and a voice that carry feeling.
+
+**Builds.** The avatar of KYUREN.md section 9.5: a model from `~/.kyuren/avatars`, chosen in
+settings in place of the icosahedron, drawn over the whole screen without catching a click, served
+only to her own window and only from that folder. Called by name or by the hotkey, she looks out
+from a corner, pulls the island open and jumps to the bottom right, where she listens, thinks and
+speaks in ways that can be told apart at a glance; when the island folds she hops off the screen.
+Her mouth follows what she says, and a reply carries a feeling that her face shows and her voice
+speaks with.
+
+**Gate.**
+1. Chosen in settings, she appears with a summons at the bottom right and leaves with its end; the
+   island draws no icosahedron while she stands for Kyuren, and a model that will not load gives
+   it back. *Tested, `src/avatar/*.test.ts`, `e2e/main.spec.ts` and `e2e/island.spec.ts`; not yet
+   seen on the built app.*
+2. Her window reads nothing outside the avatars folder, and no other window reads through her
+   scheme. *Tested, `src-tauri/src/avatar_files.rs`.*
+3. On her name she looks out from a corner chosen at random, pulls the island open and jumps to
+   the bottom right; when the island folds she hops off the screen. *Not yet built.*
+4. Her mouth makes the shapes of the sounds she speaks, not only their loudness. *Not yet built.*
+5. A reply carries a feeling her face shows and her voice speaks with, from a voice that keeps up
+   in real time on this Mac. *Not yet built.*
+
 ## Risk register
 
 | Risk | Stage | Mitigation |

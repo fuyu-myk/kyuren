@@ -288,6 +288,7 @@ fn place(app: &AppHandle, screen: &NSScreen) -> Option<Notch> {
         NSSize::new(PANEL_WIDTH, PANEL_HEIGHT),
     );
     panel.as_panel().setFrame_display(at, true);
+    crate::avatar::place(app, screen);
     let notch = notch_of(screen);
     if let Ok(mut held) = shared().lock() {
         held.notch = notch;

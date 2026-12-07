@@ -1,3 +1,5 @@
+mod avatar;
+mod avatar_files;
 mod coding;
 mod hosting;
 mod commands;
@@ -71,11 +73,12 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
         .register_uri_scheme_protocol(reader::SCHEME, reader::answered)
-        // The main window comes back the size and place it was left. The island and the mind are
+        .register_uri_scheme_protocol(avatar_files::SCHEME, avatar_files::served)
+        // The main window comes back the size and place it was left. The island, the mind and the avatar are
         // placed by code and must not be remembered.
         .plugin(
             tauri_plugin_window_state::Builder::default()
-                .with_denylist(&["island", "mind"])
+                .with_denylist(&["island", "mind", "avatar"])
                 .build(),
         )
         .invoke_handler(tauri::generate_handler![
@@ -101,6 +104,11 @@ pub fn run() {
             island::island_mode,
             island::island_focus,
             island::island_screen,
+            avatar::avatar_choice,
+            avatar::avatar_models,
+            avatar::avatar_set,
+            avatar::avatar_screen,
+            avatar::avatar_failed,
             coding::coding_sessions,
             coding::coding_asks,
             coding::coding_detail,
@@ -202,6 +210,7 @@ pub fn run() {
             eprintln!("kyuren sidecars: {status}");
             app.manage(sidecars);
 
+            avatar::install(&handle)?;
             island::install(&handle)?;
             widgets::install(&handle);
             pomodoro::install();

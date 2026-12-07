@@ -53,6 +53,8 @@ pub struct Settings {
     pub web: Web,
     #[serde(default)]
     pub island: Island,
+    #[serde(default)]
+    pub avatar: crate::avatar::Avatar,
     /// The pomodoro, kept so a period left running carries over a restart.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pomodoro: Option<crate::pomodoro::Pomodoro>,

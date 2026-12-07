@@ -18,6 +18,7 @@ import { wakeListen, wakeState, type WakeState } from "@/wake";
 import { Web } from "@/Web";
 import { CodingAgents } from "@/CodingAgents";
 import { IslandLayout } from "@/IslandLayout";
+import { Presence } from "@/Presence";
 
 function Row({ label, probe }: { label: string; probe: Probe | undefined }) {
   const state = probe === undefined ? "pending" : probe.ok ? "up" : "down";
@@ -237,6 +238,8 @@ export function System() {
           {level.toFixed(2)}, peak {peak.toFixed(2)}, summoned {summoned}x
         </p>
       </section>
+
+      <Presence />
 
       <section>
         <h3>today</h3>

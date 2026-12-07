@@ -12,6 +12,7 @@ const ENTRIES: Record<string, string> = {
   main: "src/main.tsx",
   island: "src/island/main.tsx",
   mind: "src/mind/main.ts",
+  avatar: "src/avatar/main.ts",
 };
 
 const IMPORT = /(?:import|export)\s+(type\s+)?[^"';]*?from\s*["']([^"']+)["']|import\s*\(\s*["']([^"']+)["']\s*\)|import\s+["']([^"']+)["']/g;
