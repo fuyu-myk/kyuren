@@ -308,3 +308,13 @@ test("already open, a summons with an avatar stays open", () => {
   const open = run([[0, { type: "hover", over: true }], [HOLD, { type: "tick" }]]);
   assert.equal(next(open, { type: "summon", drawn: true }, HOLD + 10).mode, "open");
 });
+
+test("a peek waiting for her pull is not folded by the cursor having been there and left", () => {
+  const visited = run([[0, { type: "hover", over: true }], [100, { type: "hover", over: false }]]);
+  const waiting = run([[200, { type: "summon", drawn: true }], [210, { type: "tick" }], [210 + PEEK_GRACE + 10, { type: "tick" }]], visited);
+  assert.equal(waiting.mode, "peek");
+  assert.equal(waiting.summoned, true);
+  const hovered = run([[900, { type: "hover", over: true }], [1000, { type: "hover", over: false }], [1010, { type: "tick" }], [1010 + PEEK_GRACE + 10, { type: "tick" }]], waiting);
+  assert.equal(hovered.mode, "peek", "nor by a hover over the waiting peek");
+  assert.equal(next(hovered, { type: "pulled" }, 1900).mode, "open");
+});

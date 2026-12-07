@@ -120,6 +120,7 @@ function letGo(): void {
   if (!figure) return;
   canvas.classList.remove("shown");
   act = { kind: "away" };
+  placed = undefined;
   disposeFigure(figure.mmd);
   figure = undefined;
 }

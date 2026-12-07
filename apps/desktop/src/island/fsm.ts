@@ -187,7 +187,8 @@ export function next(s: Island, e: Event, now: number): Island {
       if (s.mode === "peek" && s.hovered && s.openAt !== null && now >= s.openAt) {
         return opened(s, preferred(s, now), now);
       }
-      if (s.mode === "hidden" || s.hovered || (held(s, now) && !s.visited)) {
+      // A peek waiting for the avatar's pull is a summons beginning, kept whatever the cursor did.
+      if (s.mode === "hidden" || s.hovered || s.pullBy !== null || (held(s, now) && !s.visited)) {
         return s.foldAt === null ? s : { ...s, foldAt: null };
       }
       if (s.foldAt === null) return { ...s, foldAt: now + (s.mode === "peek" ? PEEK_GRACE : OPEN_GRACE) };
