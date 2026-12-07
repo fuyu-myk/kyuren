@@ -28,11 +28,15 @@ pub fn resolve(root: &Path, path: &str) -> Option<PathBuf> {
     let root = root.canonicalize().ok()?;
     let mut at = root.clone();
     for part in path.split('/').filter(|part| !part.is_empty()) {
-        let name = percent_decode_str(part).decode_utf8().ok()?;
-        if name == "." || name == ".." || name.contains(['/', '\\', '\0']) {
-            return None;
+        let decoded = percent_decode_str(part).decode_utf8().ok()?;
+        // A model made on Windows names its textures' folders with backslashes, which this
+        // scheme, unlike the web's own, passes on as they are.
+        for name in decoded.split('\\').filter(|name| !name.is_empty()) {
+            if name == "." || name == ".." || name.contains(['/', '\0']) {
+                return None;
+            }
+            at = child(&at, name)?;
         }
-        at = child(&at, &name)?;
     }
     let real = at.canonicalize().ok()?;
     (real.starts_with(&root) && real.is_file()).then_some(real)
@@ -99,6 +103,7 @@ mod tests {
         std::fs::write(avatars.join("Leia - Fortunaster/莱亚.pmx"), b"pmx").expect("named model");
         assert!(resolve(&avatars, "/Leia/model.pmx").is_some());
         assert!(resolve(&avatars, "/Leia/TEXTURES/face.PNG").is_some(), "a texture named in another case");
+        assert!(resolve(&avatars, "/Leia/textures%5CFace.png").is_some(), "a texture named as on Windows");
         assert!(resolve(&avatars, "/Leia%20-%20Fortunaster/%E8%8E%B1%E4%BA%9A.pmx").is_some());
         assert!(resolve(&avatars, "/Leia/missing.png").is_none());
         assert!(resolve(&avatars, "/Leia/textures").is_none(), "a folder is not a file");
@@ -113,6 +118,7 @@ mod tests {
         assert!(resolve(&avatars, "/Leia/%2e%2e/%2e%2e/secret.txt").is_none());
         assert!(resolve(&avatars, "/Leia/..%2F..%2Fsecret.txt").is_none());
         assert!(resolve(&avatars, "/Leia/..%5C..%5Csecret.txt").is_none());
+        assert!(resolve(&avatars, "/Leia/textures%5C..%5C..%5C..%5Csecret.txt").is_none());
         std::os::unix::fs::symlink(dir.join("secret.txt"), avatars.join("Leia/link.png")).expect("a link out");
         assert!(resolve(&avatars, "/Leia/link.png").is_none(), "a link that leads out of the folder");
         let _ = std::fs::remove_dir_all(&dir);
