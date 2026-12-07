@@ -369,7 +369,7 @@ test("the island's week begins on Sunday, or on Monday once chosen in settings",
 
 test("Kyuren appears as the icosahedron, or as an avatar from the models folder once chosen, and says why one could not be shown", async ({ page }) => {
   await page.locator(".rail").getByRole("button", { name: "system" }).click();
-  const appears = page.getByRole("combobox", { name: "when called, Kyuren appears as" });
+  const appears = page.getByRole("combobox", { name: "when called, Kyuren appears as " });
   await expect(appears).toHaveValue("");
   await appears.selectOption("Leia");
   expect((await calledWith(page, "avatar_set")).map((one) => one.args)).toEqual([{ presence: "avatar", model: "Leia" }]);

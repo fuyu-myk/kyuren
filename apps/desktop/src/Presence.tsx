@@ -39,7 +39,7 @@ export function Presence() {
     <section className="presence">
       <h3>presence</h3>
       <label className="opens-on">
-        <span>when called, Kyuren appears as</span>
+        <span>when called, Kyuren appears as </span>
         <select value={shown} onChange={(event) => void choose(event.target.value)}>
           <option value={ICOSAHEDRON}>the icosahedron</option>
           {models.map((model) => (
