@@ -869,7 +869,9 @@ same channel, so it moves only while she is the one speaking. Bones and morphs a
 names every MMD model shares: 上半身, 首, 頭, 左腕 and 右腕, and まばたき, あ, い, う, え and お.
 
 **Presence.** She appears with a summons, at the bottom right of the part of the screen clear of
-the menu bar and the Dock with her feet on its edge, and fades with its end. While she stands for
+the menu bar and the Dock with her feet on its edge, and fades with its end. Her frame is as wide
+as she reaches, measured once as she stands posed with her hair fallen, with a fifth more for hair
+and skirts to swing into, so no model is cut off at its sides. While she stands for
 Kyuren the island draws no icosahedron. A model that will not load within half a minute, or that
 fails as she is drawn, is said in settings with why, and the icosahedron stands in for it until a
 model is chosen again. A failure is put down only to the model that failed, so one still loading

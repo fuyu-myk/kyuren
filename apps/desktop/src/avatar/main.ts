@@ -1,16 +1,15 @@
 import type { MMD } from "@moeru/three-mmd";
 import { closedAt, nextBlink, over, type Blink } from "@/avatar/blink";
 import { avatarChoice, modelToDraw, modelUrl, ORB, type Choice } from "@/avatar/choice";
-import { disposeFigure, loadFigureWithin, settle } from "@/avatar/figure";
+import { disposeFigure, loadFigureWithin, settle, spanOf } from "@/avatar/figure";
 import { CLOSED, mouthStep, vowelsOf, type Mouth } from "@/avatar/mouth";
 import { blendPose, poseAt, type Pose, type Voice } from "@/avatar/pose";
 import { restingRect, type Rect } from "@/avatar/rest";
 import { rigOf, type Rig } from "@/avatar/rig";
 import { frameFigure, makeStage } from "@/avatar/stage";
+import { viewOf, type View } from "@/avatar/view";
 import { command, insideTauri, on } from "@/island/channels";
 
-/// Wider than her shoulders, so hair and hands that swing out are not cut off.
-const ASPECT = 0.75;
 const SETTLE = 4;
 /// As long as the canvas takes to fade, after which nothing more is drawn.
 const FADING = 200;
@@ -23,6 +22,7 @@ const stage = makeStage(canvas);
 interface Figure {
   mmd: MMD;
   rig: Rig;
+  view: View;
   url: string;
   name: string;
 }
@@ -56,7 +56,7 @@ function report(name: string, failure: unknown): void {
 }
 
 function layout(): void {
-  if (figure) frameFigure(stage, canvas, restingRect(clear, ASPECT), figure.rig.tall);
+  if (figure) frameFigure(stage, canvas, restingRect(clear, figure.view.width / figure.view.height), figure.view);
 }
 
 function letGo(): void {
@@ -73,15 +73,17 @@ function appear(): void {
 
 function adopt(mmd: MMD, url: string, name: string): void {
   let rig: Rig;
+  let view: View;
   try {
     rig = rigOf(mmd);
     settle(mmd, () => rig.pose(pose));
+    view = viewOf(spanOf(mmd));
   } catch (failure) {
     disposeFigure(mmd);
     throw failure;
   }
   stage.scene.add(mmd.mesh);
-  figure = { mmd, rig, url, name };
+  figure = { mmd, rig, view, url, name };
   layout();
   if (summoned) appear();
 }

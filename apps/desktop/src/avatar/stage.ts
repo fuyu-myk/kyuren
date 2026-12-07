@@ -1,5 +1,6 @@
 import { AmbientLight, DirectionalLight, OrthographicCamera, Scene, WebGLRenderer } from "three";
 import type { Rect } from "@/avatar/rest";
+import type { View } from "@/avatar/view";
 
 export type Stage = { renderer: WebGLRenderer; scene: Scene; camera: OrthographicCamera };
 
@@ -21,12 +22,11 @@ export function makeStage(canvas: HTMLCanvasElement): Stage {
   return { renderer, scene, camera };
 }
 
-/// Sizes the canvas to where she stands and frames her in it, feet on its bottom edge, the top of
-/// her head just inside its top.
-export function frameFigure(stage: Stage, canvas: HTMLCanvasElement, rect: Rect, tall: number): void {
+/// Sizes the canvas to where she stands and frames her in it, feet on its bottom edge.
+export function frameFigure(stage: Stage, canvas: HTMLCanvasElement, rect: Rect, view: View): void {
   stage.renderer.setSize(rect.width, rect.height);
   canvas.style.transform = `translate(${rect.x}px, ${rect.y}px)`;
-  const height = tall * 1.04;
+  const height = view.height;
   const width = height * (rect.width / rect.height);
   const bottom = -height * 0.01;
   Object.assign(stage.camera, { left: -width / 2, right: width / 2, top: bottom + height, bottom });

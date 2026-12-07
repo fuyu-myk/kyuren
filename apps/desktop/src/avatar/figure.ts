@@ -1,6 +1,7 @@
 import { MMDLoader, type MMD } from "@moeru/three-mmd";
 import { MMDSpringBonePlugin } from "@moeru/three-mmd-physics-springbone";
-import { ImageLoader, Loader, LoadingManager, Texture, type Material } from "three";
+import { ImageLoader, Loader, LoadingManager, Texture, Vector3, type Material } from "three";
+import type { Span } from "@/avatar/view";
 
 /// A model's own textures are often many and 2048 square, which would hold half a gigabyte of
 /// graphics memory for a figure a few hundred points tall.
@@ -83,6 +84,24 @@ export function settle(mmd: MMD, posed: () => void): void {
     posed();
     mmd.update(1 / 60);
   }
+}
+
+/// Measured as she stands posed, hair fallen, rather than from the model as made: a model is often
+/// made with its arms held out, and its hair where no gravity has yet moved it.
+export function spanOf(mmd: MMD): Span {
+  const { mesh } = mmd;
+  mesh.updateMatrixWorld(true);
+  mesh.skeleton.update();
+  const at = new Vector3();
+  const span: Span = { left: 0, right: 0, top: 0 };
+  const count = mesh.geometry.getAttribute("position")?.count ?? 0;
+  for (let vertex = 0; vertex < count; vertex++) {
+    mesh.getVertexPosition(vertex, at);
+    span.left = Math.min(span.left, at.x);
+    span.right = Math.max(span.right, at.x);
+    span.top = Math.max(span.top, at.y);
+  }
+  return span;
 }
 
 export function disposeFigure(mmd: MMD): void {
