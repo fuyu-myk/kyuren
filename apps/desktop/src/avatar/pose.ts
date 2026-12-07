@@ -1,3 +1,5 @@
+import type { Arm, Body } from "@/avatar/body";
+
 export type Voice = "idle" | "listening" | "thinking" | "speaking";
 
 /// Rotations in radians about x, y and z, in the model's own frame.
@@ -49,9 +51,14 @@ export function blendPose(a: Pose, b: Pose, k: number): Pose {
   };
 }
 
-/// Her arms raised from where they were toward straight up, by an amount from none to all the way.
-export function raise(pose: Pose, amount: number): Pose {
-  if (amount <= 0) return pose;
-  const toward = (angles: Angles, up: number): Angles => [angles[0], angles[1], angles[2] + (up - angles[2]) * Math.min(1, amount)];
-  return { ...pose, armL: toward(pose.armL, ARMS_UP), armR: toward(pose.armR, -ARMS_UP) };
+/// The pose as she holds herself in it: arms raised and swung from where they were, and bent
+/// forward at the waist. Raised all the way, an arm is straight up whatever it was doing.
+export function held(pose: Pose, body: Body): Pose {
+  const arm = (angles: Angles, arm: Arm, up: number): Angles => [angles[0] - arm.swing, angles[1], angles[2] + (up - angles[2]) * Math.min(1, arm.raise)];
+  return {
+    ...pose,
+    upper: [pose.upper[0] + body.bow, pose.upper[1], pose.upper[2]],
+    armL: arm(pose.armL, body.left, ARMS_UP),
+    armR: arm(pose.armR, body.right, -ARMS_UP),
+  };
 }

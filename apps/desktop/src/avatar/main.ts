@@ -1,10 +1,12 @@
 import type { MMD } from "@moeru/three-mmd";
 import { closedAt, nextBlink, over, type Blink } from "@/avatar/blink";
 import { avatarChoice, modelToDraw, modelUrl, ORB, type Choice } from "@/avatar/choice";
-import { cornerOf, ENTERED, entering, leaving, PULL_AT, type Corner, type Edge, type Placement, type Screen } from "@/avatar/entrance";
+import { STILL } from "@/avatar/body";
+import { cornerOf, entering, entranceLength, PULL_AT, resting, type Corner, type Edge, type Placement, type Screen } from "@/avatar/entrance";
 import { disposeFigure, loadFigureWithin, settle, spanOf } from "@/avatar/figure";
+import { leaving } from "@/avatar/leaving";
 import { CLOSED, mouthStep, vowelsOf, type Mouth } from "@/avatar/mouth";
-import { blendPose, poseAt, raise, type Pose, type Voice } from "@/avatar/pose";
+import { blendPose, poseAt, type Pose, type Voice } from "@/avatar/pose";
 import { restingRect, type Rect } from "@/avatar/rest";
 import { rigOf, type Rig } from "@/avatar/rig";
 import { makeStage, showFrame } from "@/avatar/stage";
@@ -14,8 +16,9 @@ import { command, insideTauri, on } from "@/island/channels";
 const SETTLE = 4;
 /// A model's own file is read in well under a second; one that takes this long is not coming.
 const LOAD_LIMIT = 30_000;
-/// For a model with no wrist bones, about where raised hands reach above the head.
-const REACH = 1.06;
+/// For a model with no wrist bones, about where a raised left hand reaches, out from her middle and
+/// up above her head.
+const HAND = { x: 0.11, y: 1.06 };
 
 const canvas = document.getElementById("figure") as HTMLCanvasElement;
 const stage = makeStage(canvas);
@@ -24,9 +27,9 @@ interface Figure {
   mmd: MMD;
   rig: Rig;
   view: View;
-  /// The top of her head and of her raised hands above her feet, in her own units.
+  /// The top of her head above her feet, and where her left hand is held straight up, in her own units.
   top: number;
-  reach: number;
+  hand: { x: number; y: number };
   url: string;
   name: string;
 }
@@ -78,7 +81,8 @@ function pull(): void {
 function screenOf(one: Figure): { screen: Screen; rest: Rect; scale: number } {
   const rest = restingRect(clear, one.view.width / one.view.height);
   const scale = rest.height / one.view.height;
-  const screen = { width: window.innerWidth, height: window.innerHeight, rest: restingFeet(rest), tall: one.top * scale, reach: one.reach * scale };
+  const hand = { x: one.hand.x * scale, y: one.hand.y * scale };
+  const screen = { width: window.innerWidth, height: window.innerHeight, rest: restingFeet(rest), tall: one.top * scale, hand };
   return { screen, rest, scale };
 }
 
@@ -89,7 +93,7 @@ function edgeNow(): Edge {
 
 function placementAt(now: number, screen: Screen): Placement | undefined {
   if (act.kind === "away") return undefined;
-  if (act.kind === "resting") return { ...screen.rest, tilt: 0, arms: 0, whole: false };
+  if (act.kind === "resting") return resting(screen);
   const t = (now - act.since) / 1000;
   if (act.kind === "entering") {
     if (t >= PULL_AT && !act.pulled) {
@@ -97,7 +101,7 @@ function placementAt(now: number, screen: Screen): Placement | undefined {
       pull();
     }
     const at = entering(t, act.corner, screen, edgeNow());
-    if (t >= ENTERED) act = { kind: "resting" };
+    if (t >= entranceLength(act.corner, screen, edgeNow())) act = { kind: "resting" };
     return at;
   }
   const at = leaving(t, act.from, screen);
@@ -112,7 +116,7 @@ function put(one: Figure, at: Placement, rest: Rect, scale: number): void {
   showFrame(stage, canvas, at.whole ? { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight } : rest, scale);
   const feet = worldOf(at, scale);
   one.mmd.mesh.position.set(feet.x, feet.y, 0);
-  one.mmd.mesh.rotation.set(0, 0, -at.tilt);
+  one.mmd.mesh.rotation.set(0, at.turn, -at.tilt);
   placed = at;
 }
 
@@ -133,7 +137,7 @@ function enter(one: Figure): void {
   const { screen, rest, scale } = screenOf(one);
   put(one, entering(0, corner, screen, edgeNow()), rest, scale);
   one.mmd.physics?.reset?.();
-  settle(one.mmd, () => one.rig.pose(pose));
+  settle(one.mmd, () => one.rig.pose(pose, STILL));
   canvas.classList.add("shown");
   run();
 }
@@ -142,22 +146,24 @@ function adopt(mmd: MMD, url: string, name: string): void {
   let rig: Rig;
   let view: View;
   let top: number;
-  let reach: number;
+  let hand: { x: number; y: number };
   try {
     rig = rigOf(mmd);
-    settle(mmd, () => rig.pose(pose));
+    settle(mmd, () => rig.pose(pose, STILL));
     const span = spanOf(mmd);
     view = viewOf(span);
     top = span.top;
-    rig.pose(raise(pose, 1));
-    reach = rig.hands() ?? top * REACH;
-    rig.pose(pose);
+    rig.pose(pose, { ...STILL, left: { raise: 1, swing: 0, bend: 0 } });
+    hand = rig.hand() ?? { x: top * HAND.x, y: top * HAND.y };
+    rig.pose(pose, STILL);
   } catch (failure) {
     disposeFigure(mmd);
     throw failure;
   }
+  // Turned to face the way she goes before she leans, so a turn is about her own upright.
+  mmd.mesh.rotation.order = "ZYX";
   stage.scene.add(mmd.mesh);
-  figure = { mmd, rig, view, top, reach, url, name };
+  figure = { mmd, rig, view, top, hand, url, name };
   // Called while she was still loading, the island was let open at once: she is simply there.
   if (summoned) {
     act = { kind: "resting" };
@@ -199,7 +205,7 @@ function draw(now: number, one: Figure): void {
   mmd.beforeUpdate();
   put(one, at, rest, scale);
   pose = blendPose(pose, poseAt(t, voice, energy), 1 - Math.exp(-dt * SETTLE));
-  rig.pose(raise(pose, at.arms));
+  rig.pose(pose, at.body);
   mmd.mesh.updateMatrixWorld(true);
   mmd.update(dt);
   if (over(t, blink)) blink = nextBlink(t);

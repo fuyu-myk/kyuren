@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { blendPose, poseAt, raise, type Pose } from "./pose.ts";
+import { LIMP, STILL } from "./body.ts";
+import { blendPose, held, poseAt, type Pose } from "./pose.ts";
 
 const spread = (poses: Pose[], pick: (pose: Pose) => number) => Math.max(...poses.map(pick)) - Math.min(...poses.map(pick));
 const over = (voice: Parameters<typeof poseAt>[1]) => Array.from({ length: 80 }, (_, at) => poseAt(at * 0.1, voice, 0));
@@ -33,12 +34,16 @@ test("going from one pose to another is a glide, not a cut", () => {
   assert.deepEqual(blendPose(from, to, 1), to);
 });
 
-test("raised, her arms go up from wherever they were, all the way only when fully raised", () => {
+test("held, her arms go up from wherever they were, all the way only when fully raised, and swing about it", () => {
   const pose = poseAt(1, "idle", 0);
-  assert.deepEqual(raise(pose, 0), pose);
-  const up = raise(pose, 1);
+  assert.deepEqual(held(pose, STILL), pose);
+  const up = held(pose, { ...STILL, left: { ...LIMP, raise: 1 }, right: { ...LIMP, raise: 1 } });
   assert.ok(up.armL[2] > 1.8 && up.armR[2] < -1.8, "above her head");
-  const half = raise(pose, 0.5);
-  assert.ok(half.armL[2] > pose.armL[2] && half.armL[2] < up.armL[2]);
-  assert.deepEqual(up.head, pose.head, "nothing else moves");
+  const half = held(pose, { ...STILL, left: { ...LIMP, raise: 0.5 } });
+  assert.ok(half.armL[2] > pose.armL[2] && half.armL[2] < up.armL[2], "halfway");
+  assert.deepEqual(half.armR, pose.armR, "the other arm stays");
+  assert.deepEqual(up.head, pose.head, "the head is her own");
+  const swung = held(pose, { ...STILL, bow: 0.3, left: { ...LIMP, swing: 0.5 }, right: { ...LIMP, swing: 0.5 } });
+  assert.ok(swung.armL[0] < pose.armL[0] && swung.armR[0] < pose.armR[0], "both arms swing the same way");
+  assert.ok(Math.abs(swung.upper[0] - pose.upper[0] - 0.3) < 1e-9, "bowing");
 });

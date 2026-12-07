@@ -542,9 +542,10 @@ speaks with.
    the built app.*
 2. Her window reads nothing outside the avatars folder, and no other window reads through her
    scheme. *Tested, `src-tauri/src/avatar_files.rs`.*
-3. On her name she looks out from a corner chosen at random, pulls the island open and jumps to
-   the bottom right; when the island folds she hops off the screen. *Tested,
-   `src/avatar/entrance.test.ts`, `src/island/fsm.test.ts` and `e2e/island.spec.ts`, and seen in a
+3. On her name she looks out from a corner chosen at random, leaps for the island, pulls it open
+   hanging by one hand, dangles and jumps down to land at the bottom right; when the island folds
+   she crouches and jumps off the screen. *Tested, `src/avatar/entrance.test.ts`,
+   `src/avatar/leaving.test.ts`, `src/island/fsm.test.ts` and `e2e/island.spec.ts`, and seen in a
    browser; not yet seen on the built app.*
 4. Her mouth makes the shapes of the sounds she speaks, not only their loudness. *Not yet built.*
 5. A reply carries a feeling her face shows and her voice speaks with, from a voice that keeps up
