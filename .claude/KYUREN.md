@@ -855,14 +855,31 @@ as models made on Windows often name them.
 
 **Drawing.** three.js with `@moeru/three-mmd`. Her hair and clothes swing on springs from
 `@pixiv/three-vrm-springbone`, laid along the rigid bodies the model was made with: every bone its
-physics moves is sprung toward the child that carries its chain, kept out of the bodies that only
-follow her bones as the model says they collide, and falls as fast as she does. Clothes are held
-stiffer than hair. The model's joint limits are not kept: a hanging twin tail rests against them,
-so a turn of her head would move it as one rod and crack it out like a whip. The Bullet physics
-`@moeru/three-mmd` also offers is under the zlib licence, outside section 10's list. Toon shading
-needs a strong light from the front left, or the whole figure falls into its shadow tone and reads
-grey. Textures are shrunk to 1024 on a side as they load: a model's own are often many and 2048
-square, which would hold half a gigabyte of graphics memory for a figure a few hundred points tall.
+physics moves is sprung toward the child that carries its chain and kept out of the bodies that
+only follow her bones, as the model says they collide. Each link is pulled back to where it pointed
+as she was made, seen from the bone its chain hangs from, and swings in that bone's frame, so a
+crouch, a nod or a flip carries the chain along and its swing dies against that bone and not the
+air. Pulled link by link toward the link above, as the library pulls, each link's lag adds to the
+next and a long twin tail rings like a whip for seconds. A chain feels how the bone it hangs from
+moves, a change of speed spread over 0.06 seconds so a stop pushes as much however often she is
+drawn; going faster than fifteen of her heights a second is a jump from one place to another and
+pushes nothing. It hangs with none of her weight, so at rest it keeps the shape it was made in. How
+hard a link is pulled back is counted in her own falls, the same however long it is, so a push
+bends short ribbons and long tails alike; how soon its swing dies is a share of what stops it just
+short of swinging past, so a quick ribbon is damped as much for its speed as a slow tail. Hair,
+under 頭, swings most; clothes keep their cut; a chain pointing more than 1.3 radians from straight
+down, as a ring of light about her waist, a loop of hair or a bow does, is held out and barely
+moves. The springs step 120 times a second whatever the frame rate, and a frame too short for a
+step is given back the turns the last one left, since the model puts every bone back as it was made
+before its physics runs. The model's joint limits are not kept: a hanging twin tail rests against
+them, so a turn of her head would move it as one rod and crack it out like a whip. The Bullet
+physics `@moeru/three-mmd` also offers is under the zlib licence, outside section 10's list. A
+playground, `avatar-lab.html` on the dev server with a model's address after `?model=`, plays her
+entrance, rest and exit slowed as far as a tenth, with sliders for each kind of chain and her upper
+body, and copies what was set so it can be made the default. Toon shading needs a strong light from
+the front left, or the whole figure falls into its shadow tone and reads grey. Textures are shrunk
+to 1024 on a side as they load: a model's own are often many and 2048 square, which would hold half
+a gigabyte of graphics memory for a figure a few hundred points tall.
 
 **Motion.** Every frame she breathes, fifteen times a minute, sways and looks about. She leans in
 to listen, tilts her head to think, and nods with her own voice, so what Kyuren is doing reads at a
@@ -895,8 +912,9 @@ jumps and her hair is settled wherever she starts out of sight. Her knees bend t
 own leg IK: her hips (センター) are lowered or her feet's IK targets (左足ＩＫ, 右足ＩＫ) moved, and her elbows
 (左ひじ, 右ひじ) bend; the hand she hangs by is found from 左手首 as she holds it up. Her frame is as wide
 as she reaches, measured once as she stands posed with her hair fallen, with half again for her
-hair to swing into, since twin tails were measured swinging over a third further out than they hang
-as her head turns and nods, so no model is cut off at its sides. Landed, the whole screen stays
+hair to swing into, so no model is cut off at its sides; twin tails were once measured swinging a
+third further out than they hang as her head turned and nodded, and held to their shape they now
+keep well inside it. Landed, the whole screen stays
 hers for a second and a half while her hair swings on. While she stands for Kyuren the island draws
 no icosahedron. A model that will not load within half a minute, or that fails as she is drawn, is
 said in settings with why, and the icosahedron stands in for it until a model is chosen again. A

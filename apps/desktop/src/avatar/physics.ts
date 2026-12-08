@@ -8,20 +8,16 @@ import {
   type VRMSpringBoneColliderGroup,
   type VRMSpringBoneColliderShape,
 } from "@pixiv/three-vrm-springbone";
-import { Euler, Vector3, type Bone } from "three";
+import { Euler, Object3D, Vector3, type Bone } from "three";
 import { GRAVITY } from "@/avatar/flight";
-import { collides, planOf, STEP, stepped, type BodyOf, type Spring } from "@/avatar/springs";
+import { carried, collides, felt, planOf, STEP, stepper, swingOf, TUNED, type BodyOf, type BoneOf, type Carried, type Kind, type Spring, type Tuning } from "@/avatar/springs";
 
 type Body = PmxObject.RigidBody;
 
-/// How hard a chain is pulled back to how it was made, per second squared for each unit of its
-/// length, and how fast its swing dies away, per second. Hair is let swing; clothes keep their cut.
-/// The model's joint limits are not kept: hanging, a twin tail rests against them, so a turn of her
-/// head moves it as one rod and cracks it out like a whip.
-const HAIR = { back: 200, fades: 9 };
-const CLOTH = { back: 400, fades: 10 };
 /// A spring's end is kept this share of its body's thickness out of what it collides with.
 const HIT = 0.5;
+/// Faster than this many of her heights a second, she has jumped from one place to another.
+const FASTEST = 15;
 
 const { ShapeType } = PmxObject.RigidBody;
 
@@ -50,37 +46,66 @@ function shapeOf(body: Body, bone: Bone, mmd: MMD): VRMSpringBoneColliderShape {
   return new VRMSpringBoneColliderShapeCapsule({ offset: local(centre.clone().sub(axis)), tail: local(centre.clone().add(axis)), radius });
 }
 
-/// Her height from the soles, as she was made, so her hair falls as fast as she does.
+/// Her height from the soles, as she was made, so what she feels is in her own measure.
 function heightOf(mmd: MMD): number {
   const { geometry } = mmd.mesh;
   if (!geometry.boundingBox) geometry.computeBoundingBox();
   return Math.max(1, geometry.boundingBox?.max.y ?? 1);
 }
 
-function jointOf(spring: Spring, bones: Bone[], gravity: number, groups: VRMSpringBoneColliderGroup[]): VRMSpringBoneJoint | undefined {
+/// The model's joint limits are not kept: hanging, a twin tail rests against them, so a turn of her
+/// head would move it as one rod and crack it out like a whip. A chain swings in the frame of the
+/// bone it hangs from, so its swing dies against that bone and not against the air, and her crouch
+/// or a flip does not leave it behind.
+function jointOf(spring: Spring, bones: Bone[], groups: VRMSpringBoneColliderGroup[], anchor: Object3D): VRMSpringBoneJoint | undefined {
   const bone = bones[spring.bone];
   const child = bones[spring.child];
   if (!bone || !child) return undefined;
-  const length = bone.getWorldPosition(new Vector3()).distanceTo(child.getWorldPosition(new Vector3()));
-  const kind = spring.hair ? HAIR : CLOTH;
-  const settings = {
-    stiffness: kind.back * length * STEP,
-    gravityPower: gravity * STEP,
-    gravityDir: new Vector3(0, -1, 0),
-    dragForce: 1 - Math.exp(-kind.fades * STEP),
-    hitRadius: spring.radius * HIT,
-  };
-  return new VRMSpringBoneJoint(bone, child, settings, groups);
+  const joint = new VRMSpringBoneJoint(bone, child, { hitRadius: spring.radius * HIT }, groups);
+  joint.center = anchor;
+  return joint;
 }
 
-/// The model's own physics as springs: every bone its rigid bodies move swings in her world, so
-/// her hair and clothes trail and swing as she moves over the screen, kept out of her body by the
-/// bodies that follow her bones.
+/// How the bone a chain hangs from is moving, and what the chain feels of it.
+type Hung = { was: Carried | null; felt: Vector3 };
+
+/// A spring, the bone its chain hangs from and that point, where it pointed from that bone as she
+/// was made, and how hard it is pulled back there.
+type Joined = { joint: VRMSpringBoneJoint; spring: Spring; anchor: Object3D; hung: Hung; aim: Vector3; pull: number };
+
+function aimOf(bone: Object3D, child: Object3D, anchor: Object3D): Vector3 {
+  const from = anchor.worldToLocal(bone.getWorldPosition(new Vector3()));
+  return anchor.worldToLocal(child.getWorldPosition(new Vector3())).sub(from).normalize();
+}
+
+/// Pulled back as one shape with what it hangs from, not link by link toward the link above: that
+/// way each link's lag adds to the next, and a long twin tail rings like a whip for seconds.
+function feel(one: Joined, kind: Kind, tuning: Tuning, gravity: number): void {
+  const { joint } = one;
+  const length = joint.bone.getWorldPosition(new Vector3()).distanceTo(joint.child!.getWorldPosition(new Vector3()));
+  const { pull, fades } = swingOf(tuning[kind], length, gravity);
+  joint.settings.stiffness = 0;
+  joint.settings.dragForce = 1 - Math.exp(-fades * STEP);
+  one.pull = pull;
+}
+
+const tuners = new WeakMap<MMD, (tuning: Tuning) => void>();
+
+/// Her springs swung as told from now on, for trying how they feel.
+export function retune(mmd: MMD, tuning: Tuning): void {
+  tuners.get(mmd)?.(tuning);
+}
+
+/// The model's own physics as springs: every bone its rigid bodies move swings toward the shape it
+/// was made in, held from the bone its chain hangs from, and is kept out of her body by the bodies
+/// that follow her bones. Each chain feels how the bone it hangs from is moving, as she leaps,
+/// lands, crouches or nods, and as much of her weight as it is told.
 function springsOf(mmd: MMD): PhysicsService {
   const bones = mmd.mesh.skeleton.bones;
   const made = mmd.pmx.rigidBodies;
   const bodies = made.map(bodyOf);
-  const plan = planOf(mmd.pmx.bones.map((bone) => ({ name: bone.name, parent: bone.parentBoneIndex })), bodies);
+  const shape: BoneOf[] = mmd.pmx.bones.map((bone) => ({ name: bone.name, parent: bone.parentBoneIndex, at: bone.position }));
+  const plan = planOf(shape, bodies, TUNED.outward);
   mmd.mesh.updateMatrixWorld(true);
 
   const colliders = plan.colliders.flatMap((index) => {
@@ -100,40 +125,72 @@ function springsOf(mmd: MMD): PhysicsService {
     return groups;
   };
 
-  const gravity = GRAVITY * heightOf(mmd);
+  const height = heightOf(mmd);
+  const gravity = GRAVITY * height;
   const manager = new VRMSpringBoneManager();
-  const springs = plan.springs.flatMap((spring) => jointOf(spring, bones, gravity, groupsOf(spring)) ?? []);
-  for (const spring of springs) manager.addJoint(spring);
+  const hungs = new Map<Object3D, Hung>();
+  const hungOf = (anchor: Object3D): Hung => {
+    const known = hungs.get(anchor);
+    if (known) return known;
+    const hung = { was: null, felt: new Vector3() };
+    hungs.set(anchor, hung);
+    return hung;
+  };
+  const joined: Joined[] = plan.springs.flatMap((spring) => {
+    const anchor = bones[spring.anchor] ?? mmd.mesh;
+    const joint = jointOf(spring, bones, groupsOf(spring), anchor);
+    return joint?.child ? [{ joint, spring, anchor, hung: hungOf(anchor), aim: aimOf(joint.bone, joint.child, anchor), pull: 0 }] : [];
+  });
+  for (const { joint } of joined) manager.addJoint(joint);
   mmd.mesh.updateMatrixWorld(true);
   manager.setInitState();
 
-  // Each frame the model puts every bone back as it was made before physics runs, so a frame that
-  // takes no step is given the turns the last step left, or its hair would flicker to how it was made.
-  const held = springs.map((spring) => spring.bone.quaternion.clone());
-  const hold = () => springs.forEach((spring, k) => held[k]?.copy(spring.bone.quaternion));
-  let owed = 0;
+  let tuning = TUNED;
+  const tune = (next: Tuning) => {
+    const kinds = new Map(planOf(shape, bodies, next.outward).springs.map((spring) => [spring.bone, spring.kind]));
+    for (const one of joined) {
+      feel(one, kinds.get(one.spring.bone) ?? one.spring.kind, next, gravity);
+      one.joint.colliderGroups = next.collide ? groupsOf(one.spring) : [];
+    }
+    tuning = next;
+  };
+  tune(TUNED);
+  tuners.set(mmd, tune);
+
+  const springs = stepper(
+    joined.map((one) => one.joint.bone.quaternion),
+    (steps) => {
+      for (const { collider } of colliders) collider.updateWorldMatrix(false, false);
+      for (let k = 0; k < steps; k++) manager.update(STEP);
+    },
+  );
+  const carriedTo = new Vector3();
   return {
-    createHelper: <T>() => ({ joints: springs, colliders: colliders.map((one) => one.collider) }) as T,
+    createHelper: <T>() => ({ joints: joined.map((one) => one.joint), colliders: colliders.map((one) => one.collider) }) as T,
     dispose: () => {
       for (const { collider } of colliders) collider.removeFromParent();
-      for (const spring of springs) manager.deleteJoint(spring);
-      owed = 0;
+      for (const { joint } of joined) {
+        manager.deleteJoint(joint);
+        joint.center = null;
+      }
+      tuners.delete(mmd);
     },
     reset: () => {
-      owed = 0;
+      for (const hung of hungs.values()) hung.was = null;
       manager.reset();
-      hold();
+      springs.reset();
     },
     update: (delta) => {
-      const next = stepped(owed, delta);
-      owed = next.owed;
-      if (next.steps === 0) {
-        springs.forEach((spring, k) => held[k] && spring.bone.quaternion.copy(held[k]));
-        return;
+      for (const [anchor, hung] of hungs) {
+        hung.was = carried(hung.was, anchor.getWorldPosition(carriedTo).toArray(), delta, FASTEST * height);
+        hung.felt.fromArray(felt(hung.was.push, gravity, tuning));
       }
-      for (const { collider } of colliders) collider.updateWorldMatrix(false, false);
-      for (let k = 0; k < next.steps; k++) manager.update(STEP);
-      hold();
+      for (const { joint, anchor, hung, aim, pull } of joined) {
+        const toward = joint.settings.gravityDir.copy(aim).transformDirection(anchor.matrixWorld).multiplyScalar(pull).add(hung.felt);
+        joint.settings.gravityPower = toward.length() * STEP;
+        toward.normalize();
+      }
+      springs.update(delta);
     },
   };
 }

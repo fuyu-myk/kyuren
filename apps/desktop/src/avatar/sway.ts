@@ -14,22 +14,20 @@ type Was = { x: number; y: number; v: { x: number; y: number } | null; turn: num
 export const UPRIGHT: Lean = { bend: 0, side: 0, twist: 0 };
 export const STILLED: Sway = { lean: UPRIGHT, rate: UPRIGHT, was: null };
 
-/// It swings back about twice a second, the swing dying away over a second or so.
-const OMEGA = 2 * Math.PI * 1.8;
-const DAMPING = 0.35;
+/// How her upper body swings: how often it swings back, in hertz, and how much of its swing dies
+/// in each; how far she gives to what she feels, in radians a second for each of her heights a
+/// second her hips are pushed by, bowing under her weight, straightening without it, from a push
+/// to her side and behind a turn; and the furthest she gives, in radians.
+export type SwayFeel = { hertz: number; damping: number; heavier: number; lighter: number; sideways: number; turning: number; limit: number };
+
+/// It swings back about twice a second, the swing dying away over a second or so, and she bows
+/// under her weight more than she straightens without it.
+export const SWAYING: SwayFeel = { hertz: 1.8, damping: 0.35, heavier: 1.2, lighter: 0.4, sideways: 1.1, turning: 0.4, limit: 0.3 };
+
 /// Her weight is about at her hips, this far up her.
 const HIPS = 0.55;
-/// How far she gives to what she feels, in radians a second for each of her heights a second her
-/// hips are pushed by: bowing under her weight more than she straightens without it.
-const HEAVIER = 1.2;
-const LIGHTER = 0.4;
-const SIDEWAYS = 1.1;
-const TURNING = 0.4;
-const LIMIT = 0.3;
 /// A pause longer than this between frames is not motion she feels.
 const GAP = 0.1;
-
-const clamped = (x: number) => Math.max(-LIMIT, Math.min(LIMIT, x));
 
 function hipsOf(at: Placement, tall: number): { x: number; y: number } {
   return { x: at.x / tall + Math.sin(at.tilt) * HIPS, y: at.y / tall - Math.cos(at.tilt) * HIPS };
@@ -44,17 +42,18 @@ function felt(dvx: number, dvy: number, tilt: number, dt: number): { heavier: nu
   return { heavier: -(along + GRAVITY * dt), across: jx * Math.cos(tilt) + jy * Math.sin(tilt) };
 }
 
-function sprung(lean: number, rate: number, push: number, dt: number): [number, number] {
+function sprung(lean: number, rate: number, push: number, dt: number, feel: SwayFeel): [number, number] {
+  const omega = 2 * Math.PI * feel.hertz;
   const kicked = rate + push;
-  const next = kicked + (-OMEGA * OMEGA * lean - 2 * DAMPING * OMEGA * kicked) * dt;
+  const next = kicked + (-omega * omega * lean - 2 * feel.damping * omega * kicked) * dt;
   const moved = lean + next * dt;
-  const held = clamped(moved);
+  const held = Math.max(-feel.limit, Math.min(feel.limit, moved));
   return [held, held === moved ? next : 0];
 }
 
 /// Her upper body a moment on, from where she has got to: it lags as her hips are pushed and
 /// turned, bows as she lands and straightens as she flies, and springs back to how she holds it.
-export function swayed(sway: Sway, at: Placement, tall: number, dt: number): Sway {
+export function swayed(sway: Sway, at: Placement, tall: number, dt: number, feel: SwayFeel = SWAYING): Sway {
   const hips = hipsOf(at, tall);
   const was = sway.was;
   const v = was && dt > 0 && tall > 0 ? { x: (hips.x - was.x) / dt, y: (hips.y - was.y) / dt } : null;
@@ -63,8 +62,9 @@ export function swayed(sway: Sway, at: Placement, tall: number, dt: number): Swa
   const { heavier, across } = felt(v.x - was.v.x, v.y - was.v.y, at.tilt, dt);
   const forward = across * Math.sin(at.turn);
   const sideways = across * Math.cos(at.turn);
-  const [bend, bendRate] = sprung(sway.lean.bend, sway.rate.bend, (heavier > 0 ? HEAVIER : LIGHTER) * heavier + SIDEWAYS * forward, dt);
-  const [side, sideRate] = sprung(sway.lean.side, sway.rate.side, SIDEWAYS * sideways, dt);
-  const [twist, twistRate] = sprung(sway.lean.twist, sway.rate.twist, -TURNING * (spin - was.spin), dt);
+  const bendPush = (heavier > 0 ? feel.heavier : feel.lighter) * heavier + feel.sideways * forward;
+  const [bend, bendRate] = sprung(sway.lean.bend, sway.rate.bend, bendPush, dt, feel);
+  const [side, sideRate] = sprung(sway.lean.side, sway.rate.side, feel.sideways * sideways, dt, feel);
+  const [twist, twistRate] = sprung(sway.lean.twist, sway.rate.twist, -feel.turning * (spin - was.spin), dt, feel);
   return { lean: { bend, side, twist }, rate: { bend: bendRate, side: sideRate, twist: twistRate }, was: { ...hips, v, turn: at.turn, spin } };
 }

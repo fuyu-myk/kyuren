@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kyuren avatar playground</title>
+    <style>
+      html, body { margin: 0; height: 100%; font: 12px -apple-system, system-ui, sans-serif; color: #cdd6f4; background: #11111b; }
+      body { display: flex; }
+      #screen { position: relative; flex: 1; overflow: hidden; background: linear-gradient(160deg, #b8c4d6, #7f8fa8); }
+      #screen::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 24px; background: rgba(255, 255, 255, 0.35); }
+      #figure { position: absolute; left: 0; top: 0; }
+      #island { position: absolute; top: 0; background: #000; border-radius: 0 0 22px 22px; }
+      #frame { position: absolute; border: 1px dashed rgba(17, 17, 27, 0.55); pointer-events: none; }
+      #status { position: absolute; left: 10px; bottom: 8px; color: #11111b; opacity: 0.7; }
+      #panel { width: 310px; overflow-y: auto; padding: 8px 12px 24px; background: #181825; border-left: 1px solid #313244; }
+      .section { border-bottom: 1px solid #313244; padding: 8px 0; }
+      .title { margin: 4px 0; font-size: 13px; font-weight: 600; }
+      .note { margin: 2px 0 6px; color: #a6adc8; line-height: 1.35; }
+      .knob { display: grid; grid-template-columns: 1fr 110px 44px; align-items: center; gap: 6px; margin: 4px 0; }
+      .value { text-align: right; font-variant-numeric: tabular-nums; }
+      .range { width: 100%; }
+      .toggle { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+      .buttons { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+      .button, .select { background: #313244; color: #cdd6f4; border: 1px solid #45475a; border-radius: 4px; padding: 3px 8px; font: inherit; }
+      .button:hover { background: #45475a; }
+      .values { width: 100%; height: 150px; box-sizing: border-box; background: #11111b; color: #cdd6f4; border: 1px solid #45475a; font: 11px ui-monospace, monospace; }
+    </style>
+  </head>
+  <body>
+    <div id="screen">
+      <div id="island"></div>
+      <div id="frame"></div>
+      <canvas id="figure"></canvas>
+      <div id="status"></div>
+    </div>
+    <div id="panel"></div>
+    <script type="module" src="/src/avatar/lab/main.ts"></script>
+  </body>
+</html>
