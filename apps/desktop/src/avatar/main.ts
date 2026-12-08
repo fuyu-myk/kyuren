@@ -2,15 +2,18 @@ import type { MMD } from "@moeru/three-mmd";
 import { closedAt, nextBlink, over, type Blink } from "@/avatar/blink";
 import { avatarChoice, modelToDraw, modelUrl, ORB, type Choice } from "@/avatar/choice";
 import { LIMP, STILL } from "@/avatar/body";
-import { cornerOf, entering, entranceLength, PULL_AT, resting, type Corner, type Edge, type Placement, type Screen } from "@/avatar/entrance";
+import { settling } from "@/avatar/ease";
+import { cornerOf, entering, entranceLength, gestureOf, PULL_AT, resting, takeOf, type Corner, type Edge, type Gesture, type Placement, type Screen, type Take } from "@/avatar/entrance";
 import { faceMorphs } from "@/avatar/face";
 import { disposeFigure, loadFigureWithin, settle, spanOf } from "@/avatar/figure";
+import { gripped, UNMOVED, type Moved } from "@/avatar/grip";
 import { leaving } from "@/avatar/leaving";
 import { CLOSED, mouthStep, vowelsOf, type Mouth } from "@/avatar/mouth";
 import { blendPose, poseAt, type Pose, type Voice } from "@/avatar/pose";
 import { restingRect, type Rect } from "@/avatar/rest";
 import { rigOf, type Rig } from "@/avatar/rig";
 import { makeStage, showFrame } from "@/avatar/stage";
+import { STOOD, standingAt, stood, type Standing } from "@/avatar/standing";
 import { STILLED, swayed, type Sway } from "@/avatar/sway";
 import { restingFeet, viewOf, worldOf, type View } from "@/avatar/view";
 import { command, insideTauri, on } from "@/island/channels";
@@ -38,11 +41,12 @@ interface Figure {
   name: string;
 }
 
-/// What she is doing: nowhere to be seen, coming in from a corner, standing where she rests, or
-/// jumping off the screen. A summons brings her in; its end sends her off.
+/// What she is doing: nowhere to be seen, coming in from a corner to do something once she is
+/// down, standing where she rests, or jumping off the screen. A summons brings her in; its end
+/// sends her off.
 type Act =
   | { kind: "away" }
-  | { kind: "entering"; since: number; corner: Corner; pulled: boolean }
+  | { kind: "entering"; since: number; corner: Corner; gesture: Gesture; take: Take; pulled: boolean }
   | { kind: "resting"; since: number }
   | { kind: "leaving"; since: number; from: Placement };
 
@@ -58,7 +62,10 @@ let voice: Voice = "idle";
 let energy = 0;
 
 let pose: Pose = poseAt(0, "idle", 0);
+let settled = 0;
+let standing: Standing = STOOD;
 let sway: Sway = STILLED;
+let moved: Moved = UNMOVED;
 let blink: Blink = nextBlink(0);
 let mouth: Mouth = CLOSED;
 let running = false;
@@ -98,15 +105,15 @@ function edgeNow(): Edge {
 
 function placementAt(now: number, screen: Screen): Placement | undefined {
   if (act.kind === "away") return undefined;
-  if (act.kind === "resting") return { ...resting(screen), whole: now - act.since < SWAYING };
+  if (act.kind === "resting") return { ...resting(screen), whole: now - act.since < SWAYING || standing.idle.doing !== null };
   const t = (now - act.since) / 1000;
   if (act.kind === "entering") {
     if (t >= PULL_AT && !act.pulled) {
       act = { ...act, pulled: true };
       pull();
     }
-    const at = entering(t, act.corner, screen, edgeNow());
-    if (t >= entranceLength(act.corner, screen, edgeNow())) act = { kind: "resting", since: now };
+    const at = entering(t, act.corner, screen, edgeNow(), act.gesture, act.take);
+    if (t >= entranceLength(act.corner, screen, edgeNow(), act.gesture)) act = { kind: "resting", since: now };
     return at;
   }
   const at = leaving(t, act.from, screen);
@@ -138,11 +145,13 @@ function letGo(): void {
 /// she last was.
 function enter(one: Figure): void {
   const corner = cornerOf(Math.random());
-  act = { kind: "entering", since: performance.now(), corner, pulled: false };
+  act = { kind: "entering", since: performance.now(), corner, gesture: gestureOf(Math.random()), take: takeOf(Math.random()), pulled: false };
   const { screen, rest, scale } = screenOf(one);
   put(one, entering(0, corner, screen, edgeNow()), rest, scale);
   one.mmd.physics?.reset?.();
   sway = STILLED;
+  moved = UNMOVED;
+  settled = 0;
   settle(one.mmd, () => one.rig.pose(pose, STILL));
   canvas.classList.add("shown");
   run();
@@ -213,12 +222,16 @@ function draw(now: number, one: Figure): void {
   put(one, at, rest, scale);
   pose = blendPose(pose, poseAt(t, voice, energy), 1 - Math.exp(-dt * SETTLE));
   sway = swayed(sway, at, screen.tall, since);
-  rig.pose(pose, at.body, sway.lean);
+  settled = settling(settled, act.kind === "resting", dt);
+  standing = stood(standing, t, dt, voice, act.kind === "resting" ? settled : 0, Math.random);
+  const held = standingAt(standing, at, t, settled, screen);
+  rig.pose(pose, held.body, sway.lean);
+  moved = gripped(moved, mmd.mesh, rig, at, scale, dt);
   mmd.mesh.updateMatrixWorld(true);
   mmd.update(dt);
   if (over(t, blink)) blink = nextBlink(t);
   mouth = mouthStep(mouth, energy, voice === "speaking", dt);
-  rig.morphs(faceMorphs(at.face, closedAt(t, blink), vowelsOf(mouth, t)));
+  rig.morphs(faceMorphs(held.face, closedAt(t, blink), vowelsOf(mouth, t)));
   stage.renderer.render(stage.scene, stage.camera);
 }
 

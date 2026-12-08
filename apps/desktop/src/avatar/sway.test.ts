@@ -7,7 +7,7 @@ import { STILLED, swayed, type Sway } from "./sway.ts";
 
 const TALL = 380;
 
-const place = (x: number, y: number, turn = 0, tilt = 0): Placement => ({ x, y, tilt, turn, body: STILL, face: PLAIN, standing: false, whole: true });
+const place = (x: number, y: number, turn = 0, tilt = 0): Placement => ({ x, y, tilt, turn, body: STILL, face: PLAIN, standing: false, whole: true, holds: null });
 
 /// Her upper body over a path, a frame at a time, and how it leant at each.
 function through(path: (t: number) => Placement, length: number, fps = 60): { t: number; sway: Sway }[] {

@@ -1,8 +1,11 @@
 import type { MMD } from "@moeru/three-mmd";
 import { LIMP, STILL } from "@/avatar/body";
+import { settling } from "@/avatar/ease";
+import { FIDGETS, type Fidget } from "@/avatar/fidget";
 import { faceMorphs } from "@/avatar/face";
-import { CORNERS, cornerOf, entering, entranceLength, PULL_AT, resting, type Corner, type Edge, type Placement, type Screen } from "@/avatar/entrance";
+import { CORNERS, cornerOf, entering, entranceLength, GESTURES, gestureOf, PULL_AT, resting, takeOf, type Corner, type Edge, type Gesture, type Placement, type Screen, type Take } from "@/avatar/entrance";
 import { loadFigureWithin, settle, spanOf } from "@/avatar/figure";
+import { gripped, UNMOVED, type Moved } from "@/avatar/grip";
 import { buttons, choice, section, slider, toggle } from "@/avatar/lab/knobs";
 import { leaving } from "@/avatar/leaving";
 import { retune } from "@/avatar/physics";
@@ -10,6 +13,7 @@ import { blendPose, poseAt, type Pose, type Voice } from "@/avatar/pose";
 import { restingRect, type Rect } from "@/avatar/rest";
 import { rigOf, type Rig } from "@/avatar/rig";
 import { makeStage, showFrame } from "@/avatar/stage";
+import { STOOD, standingAt, stood, type Standing } from "@/avatar/standing";
 import { TUNED, type Feel, type Tuning } from "@/avatar/springs";
 import { STILLED, SWAYING, swayed, type Sway, type SwayFeel } from "@/avatar/sway";
 import { restingFeet, viewOf, worldOf, type View } from "@/avatar/view";
@@ -29,7 +33,7 @@ const LOOP = { resting: 11, voiceEvery: 2.5, away: 1 };
 
 type Act =
   | { kind: "away"; since: number }
-  | { kind: "entering"; since: number; corner: Corner }
+  | { kind: "entering"; since: number; corner: Corner; gesture: Gesture; take: Take }
   | { kind: "resting"; since: number }
   | { kind: "leaving"; since: number; from: Placement };
 
@@ -69,8 +73,13 @@ let voice: Voice = "idle";
 let looping = true;
 let framed = true;
 let corner: Corner | "random" = "random";
+let gesture: Gesture | "random" = "random";
 let pose: Pose = poseAt(0, "idle", 0);
+let settled = 0;
+let standing: Standing = STOOD;
+let asked: Fidget | undefined;
 let sway: Sway = STILLED;
+let moved: Moved = UNMOVED;
 
 function screenOf(one: Figure): { screen: Screen; rest: Rect; scale: number; whole: Rect } {
   const whole = { x: 0, y: 0, width: area.clientWidth, height: area.clientHeight };
@@ -107,11 +116,13 @@ function put(one: Figure, at: Placement, whole: Rect, scale: number): void {
 function enter(): void {
   if (!figure) return;
   const from = corner === "random" ? cornerOf(Math.random()) : corner;
-  act = { kind: "entering", since: clock, corner: from };
+  act = { kind: "entering", since: clock, corner: from, gesture: gesture === "random" ? gestureOf(Math.random()) : gesture, take: takeOf(Math.random()) };
   const { screen, scale, whole } = screenOf(figure);
   put(figure, entering(0, from, screen, islandNow().edge), whole, scale);
   figure.mmd.physics?.reset?.();
   sway = STILLED;
+  moved = UNMOVED;
+  settled = 0;
   settle(figure.mmd, () => figure?.rig.pose(pose, STILL));
   voice = "idle";
 }
@@ -119,7 +130,7 @@ function enter(): void {
 function leave(): void {
   if (!figure || (act.kind !== "resting" && act.kind !== "entering")) return;
   const { screen } = screenOf(figure);
-  const from = act.kind === "resting" ? resting(screen) : entering(clock - act.since, act.corner, screen, islandNow().edge);
+  const from = act.kind === "resting" ? resting(screen) : entering(clock - act.since, act.corner, screen, islandNow().edge, act.gesture, act.take);
   act = { kind: "leaving", since: clock, from };
 }
 
@@ -130,11 +141,11 @@ function placement(one: Figure): Placement | null {
   if (act.kind === "resting") return resting(screen);
   if (act.kind === "entering") {
     const edge = islandNow().edge;
-    if (t >= entranceLength(act.corner, screen, edge)) {
+    if (t >= entranceLength(act.corner, screen, edge, act.gesture)) {
       act = { kind: "resting", since: clock };
       return resting(screen);
     }
-    return entering(t, act.corner, screen, edge);
+    return entering(t, act.corner, screen, edge, act.gesture, act.take);
   }
   const at = leaving(t, act.from, screen);
   if (!at) act = { kind: "away", since: clock };
@@ -172,10 +183,15 @@ function draw(now: number): void {
       const energy = voice === "speaking" ? 0.5 + 0.5 * Math.sin(clock * 9) : 0;
       pose = blendPose(pose, poseAt(clock, voice, energy), 1 - Math.exp(-dt * SETTLE));
       sway = swayed(sway, at, screen.tall, dt, settings.sway);
-      one.rig.pose(pose, at.body, sway.lean);
+      settled = settling(settled, act.kind === "resting", dt);
+      standing = stood(standing, clock, dt, voice, act.kind === "resting" ? settled : 0, Math.random, asked);
+      if (standing.idle.doing === asked) asked = undefined;
+      const held = standingAt(standing, at, clock, settled, screen);
+      one.rig.pose(pose, held.body, sway.lean);
+      moved = gripped(moved, one.mmd.mesh, one.rig, at, scale, dt);
       one.mmd.mesh.updateMatrixWorld(true);
       one.mmd.update(dt);
-      one.rig.morphs(faceMorphs(at.face, 0, {}, settings.expression));
+      one.rig.morphs(faceMorphs(held.face, 0, {}, settings.expression));
       stage.renderer.render(stage.scene, stage.camera);
     }
     Object.assign(outline.style, { left: `${rest.x}px`, top: `${rest.y}px`, width: `${rest.width}px`, height: `${rest.height}px`, display: framed ? "block" : "none" });
@@ -214,9 +230,14 @@ function knobs(): void {
     ["Leave", leave],
   ]);
   choice(controls, "From", ["random", ...CORNERS] as const, corner, (value) => (corner = value));
+  choice(controls, "Then", ["random", ...GESTURES] as const, gesture, (value) => (gesture = value));
   buttons(
     controls,
     VOICES.map((one) => [one, () => (voice = one)]),
+  );
+  buttons(
+    controls,
+    FIDGETS.map((one) => [one, () => (asked = one)]),
   );
   toggle(controls, "Loop: enter, rest through each voice, leave", looping, (on) => (looping = on));
   toggle(controls, "Show her resting frame", framed, (on) => (framed = on));

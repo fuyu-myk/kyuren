@@ -876,62 +876,178 @@ joint limits are not kept: a hanging twin tail rests against them, so a turn of 
 it as one rod and crack it out like a whip. The Bullet physics `@moeru/three-mmd` also offers is
 under the zlib licence, outside section 10's list. A playground, `avatar-lab.html` on the dev
 server with a model's address after `?model=`, plays her entrance, rest and exit slowed as far as a
-tenth, with sliders for each kind of chain and her upper body, and copies what was set so it can be
-made the default. Toon shading needs a strong light from the front left, or the whole figure falls
-into its shadow tone and reads grey. Textures are shrunk to 1024 on a side as they load: a model's
-own are often many and 2048 square, which would hold half a gigabyte of graphics memory for a
-figure a few hundred points tall.
+tenth, from the corner and with the gesture chosen there or left to chance, with a button for each
+voice and each thing she does of her own at rest, with sliders for each kind of chain and her upper
+body, and copies what was set so it can be made the default. Toon shading needs a strong light from
+the front left, or the whole figure falls into its shadow tone and reads grey. Textures are shrunk
+to 1024 on a side as they load: a model's own are often many and 2048 square, which would hold half
+a gigabyte of graphics memory for a figure a few hundred points tall.
 
 **Motion.** Every frame she breathes, fifteen times a minute, sways and looks about. She leans in
-to listen, tilts her head to think, and nods with her own voice, so what Kyuren is doing reads at a
-glance as it does on the icosahedron. She blinks irregularly, every 2.6 to 5 seconds, a quarter of
-the time halfway and a quarter of the time twice. Her mouth follows the loudness of her own voice,
-quick to open and slower to close, drifting between shapes; the microphone's level comes on the
-same channel, so it moves only while she is the one speaking. Her upper body gives to what she
-feels as she moves: landing, she bows under her weight and comes back past upright, pushed sideways
-she leans away from the push, and turned quickly she lags behind her hips. It is a damped spring
-felt from how her hips move, given half at the waist and half at the chest, and her head keeps
-steadier than her body, so it trails it. Her face follows what she does: curious as she peeks, set
-on the island as she leaps, startled to catch it, laughing as she swings, open-mouthed as she
-drops, beaming as she lands and waves, and winking as she jumps off; at rest it is still. A laugh
-or a wink keeps her blink from shutting her eyes again, and her mouth is as open as the wider of
-her face and her voice. Bones and morphs are found by the names every MMD model shares: 上半身, and
-上半身2 where a model has one, 首, 頭, 左腕 and 右腕, and まばたき, あ, い, う, え, お, にこり, 笑い, びっくり, 上, キリッ, 真面目
-and ウィンク, with 口角上げ左 and 口角上げ右 for a smile where a model has them.
+and all but stops swaying to listen, and nods with her own voice; how she stands for each thing
+Kyuren is doing is told below, so it reads at a glance as it does on the icosahedron. She blinks
+irregularly, every 2.6 to 5 seconds, a quarter of the time halfway and a quarter of the time twice.
+Her mouth follows the loudness of her own voice, quick to open and slower to close, drifting
+between shapes; the microphone's level comes on the same channel, so it moves only while she is the
+one speaking. Her upper body gives to what she feels as she moves: landing, she bows under her
+weight and comes back past upright, pushed sideways she leans away from the push, and turned
+quickly she lags behind her hips. It is a damped spring felt from how her hips move, given half at
+the waist and half at the chest, and her head keeps steadier than her body, so it trails it. What
+she does is told to her in parts, each on top of how she idles: her spine bowed, curved over to a
+side or turned, half at the waist and half at the chest so it curves rather than hinges; her head
+nodded, turned and tipped; her eyes turned in their sockets; a shoulder drawn up, as it also is by
+an arm going from level to overhead; a hand bent at the wrist toward her palm, or rocked in the
+plane of her palm as a wave rocks it; a forearm turned on its length to turn her palm over, and her
+fingers fanned apart; her toes pointed, which lifts her heels where she stands; and her weight put
+over one foot, her hip higher on that side and her spine curved back over it. She looks at
+something on the screen with a glance and never a turn right round, her eyes going further than her
+head and sooner. Standing, she has a manner for what Kyuren is doing, and passes from one to
+another over a few tenths of a second, never in a jump. Idle, her hands are behind her back, one a
+little higher than the other, and her eyes go somewhere new at odd moments and stay a while, as
+often back to whoever she faces, her head following less far and later, as one taking in what is
+around her. Listening, her hands stay there, she looks up at one place, nods now and then,
+sometimes twice, never on a beat, and her swaying all but stops. Thinking, a fist is at her chin,
+its wrist bent back so her hand stands clear of her wide cuff, and her head tipped toward it, with
+her other arm across her under that elbow or her other hand on her waist above her hip, where it
+rests on her and not in her, one or the other by chance each time she starts to think, and now and
+then her eyes go up and aside for a second or two. Speaking, her arms hang. She knows where her
+body is. Going behind her an arm is turned there while it is still straight and folded only after,
+and comes away unfolded first, so a forearm is never swung round through her; between two holds
+turned far apart her elbows straighten on the way and her arms lift a little out from her sides, so
+they drop, pass outside her hips and thighs and come up again. The arm across her lies in front of
+her and not in her, and a hand that goes behind her head goes behind it. An arm that hangs is
+loose: its elbow a little bent and turned in so her hand hangs in front of her hip, her fingers
+half curled, one arm not the mirror of the other, her shoulders rising with each breath; an arm she
+is using is left as she holds it. Over a little more than a second at rest her knees unlock and six
+tenths of her weight goes over one foot, her head tipped the same way; she changes legs when two
+slow rhythms of her own cross, every eleven to twenty seconds and never evenly, and is roused from
+all of it within four tenths of a second as she goes. Idle and settled, every six to sixteen
+seconds she does something of her own: puts her fringe in place as she does once down, though with
+no nod after; bobs to a tune only she hears with her eyes shut and her hands still behind her, two
+bobs with her hips to one side and two to the other; looks her nails over, first with her hand held
+out before her, its back to her and her fingers fanned, then drawn in close and turned over with
+her fingers curled toward her, her head tipped the other way to look again, her fingertips a little
+under the height of her eyes both times and her eyes and then her head turned down and across onto
+them; or stretches, one of two ways and never one after the other. In one she gathers herself, her
+shoulders up and her knees a little bent, swings both arms up over her head, one a moment after the
+other, onto her toes with her back arched, leans to one side and a little to the other, and lets
+them drop with a breath out. In the other she swings both arms up together, out and a little
+forward, their elbows soft and her hands trailing from her wrists, reaches, folds one in behind her
+head to take hold of the other, leans a little the wrong way and eases over away from it with her
+hips going the other way, and lets both float down together. In both her arms are swung up and not
+hoisted: her shoulder goes first, her elbow is still unfolding as her arm arrives and her hand
+trails after that, its fingers loose. The parts of each run into one another, the next begun before
+the last is done, her hips ahead of her chest and her head behind both, so she never stops between
+them. Each takes four to six seconds; only the hands she uses come round from behind her, a hand
+she has no use for staying behind her where it was. A hand put up by her face is round before she
+uses it and she is done before it goes back; for a stretch her arms are already on their way up as
+they come round and going back as they come down, so they never hang and wait, the whole screen
+hers for it so a raised arm is not cut off; anything asked of her lets it go in about half a
+second. None of it moves her feet, so nothing slides. Her face follows what she does: curious as
+she peeks, set on the island as she leaps, startled to catch it, laughing as she swings,
+open-mouthed as she drops, beaming as she lands, and winking as she jumps off; what she does once
+she is down has faces of its own, told below, and at rest it is still. Letting out a breath shuts
+her eyes, eases her brows and purses her lips. A laugh or a wink keeps her blink from shutting her
+eyes again, and her mouth is as open as the wider of her face and her voice. Bones and morphs are
+found by the names every MMD model shares: 上半身, and 上半身2 where a model has one, 首, 頭, 両目,
+左肩 and 右肩, 左腕 and 右腕, 下半身, and まばたき, あ, い, う, え, お, にこり, 笑い, びっくり, 上,
+キリッ, 真面目, 困る and ウィンク, with 口角上げ左 and 口角上げ右 for a smile where a model has
+them.
 
 **Presence.** A summons brings her in. Her head and shoulders come out of a corner chosen at
-random, leaning in from below the screen or hanging down from above it. She leaps for the island
-under her own weight, turned toward it with her knees drawn up and her legs parted and trailing,
-her free arm out to balance her, or tumbles down out of a top corner, and catches its bottom edge
-in the hand nearer it at the top of the leap, her hand open as it reaches and closing to a fist as
-it catches; her weight pulls it open and she hangs from the edge as it grows, swinging on the way
-she was going about her hand, where her weight hangs below it, her legs kicking and trailing the
-swing and her free arm swinging against them. She lets go at the bottom of a swing toward the
-bottom right of the part of the screen clear of the menu bar and the Dock, so she hangs a whole
-swing if she arrived going that way and half of one if not; she flies down to it with her hand
-opening and her arms spread and her knees drawn up, lands on her feet there with her knees giving
-and her arms out to steady her, turns a little toward the middle of the screen, gives a small wave
-with the hand nearer it for a second or so, her elbow low and turned out so her forearm comes up by
-her face, palm out, rocking to and fro at the elbow, and rests. The island waits in a peek until
-she pulls, and opens by itself if she has not after two seconds, so a window that failed never
-keeps it shut. Its end sends her off the nearer side of the screen: standing, she crouches with her
-arms swung back and turns toward it, then jumps up and off with her arms thrown up and her legs
-scissoring; caught anywhere else she jumps at once from where she is. The next summons brings her
-in again. She moves in screen points over the whole screen while she moves and draws only her own
-frame at rest; her world is the model's own units laid over the screen, so her hair's springs swing
-with the jumps and her hair is settled wherever she starts out of sight. Her knees bend through the
-model's own leg IK: her hips (センター) are lowered or her feet's IK targets (左足ＩＫ, 右足ＩＫ) moved, her
-elbows (左ひじ, 右ひじ) hinge square to her upper arm and her front so they bend forward, her upper arms
-turn on their length (左腕捩, 右腕捩) to swing a bend out to her side, and her fingers' joints (人指, 中指,
-薬指, 小指, each １ to ３) curl into a fist; the hand she hangs by is found from 左手首 as she holds it up.
-Her frame is as wide as she reaches, measured once as she stands posed with her hair fallen, with
-half again for her hair to swing into, so no model is cut off at its sides; twin tails were once
-measured swinging a third further out than they hang as her head turned and nodded, and held to
-their shape they now keep well inside it. Landed, the whole screen stays hers for a second and a
-half while her hair swings on. While she stands for Kyuren the island draws no icosahedron. A model
-that will not load within half a minute, or that fails as she is drawn, is said in settings with
-why, and the icosahedron stands in for it until a model is chosen again. A failure is put down only
-to the model that failed, so one still loading when another is chosen says nothing of the new one.
+random, leaning in from below the screen or hanging down from above it, and her eyes find the
+island before her head turns to it. She draws back and springs out the way she will leap, as fast
+by the end of the spring as the leap begins. She leaps for the island under her own weight, turned
+toward it with her knees drawn up and her legs parted and trailing, her free arm out to balance
+her, or tumbles down out of a top corner, and catches its bottom edge in the hand nearer it, her
+hand open as it reaches and closing to a fist as it catches. Her hips fly to the catch as a thrown
+weight does, and by the time she has hold she is already turning over as fast as her swing begins,
+so only her hand stops. Out of a bottom corner she is at the top of her leap as she catches hold,
+falling faster than her weight alone would bring her if that is what it takes, so she is not still
+going up past her own hand. Her weight pulls the island open and she hangs from the edge as it
+grows, swinging about her hand, where her weight hangs below it. How wide she swings is how fast
+she arrived, between 0.6 and 0.9 radians to each side, worked out for the edge at the top of the
+screen so it does not change as the island opens, and wherever the edge has got to she comes to it
+as fast as that; what speed is left over is taken up in her shoulder within 0.45 seconds. Her arm,
+bent as it catches, folds to how fast she came up under her hand or straightens to how fast she
+dropped away below it, and her knees come up as her weight comes onto it. Her feet and the curve of
+her back trail the swing, she turns a little to face the way it carries her, her head keeps nearer
+upright than she is, her legs kick and her free arm swings against them. Her hand is kept on the
+edge by moving all of her once she is posed, since where it comes to depends on her shoulder, her
+elbow and the curve of her back; as she reaches, it is kept where her leap carries it, and once she
+lets go she drifts back to where she would have been, going on at first as she was going. She lets
+go on the way up a swing toward the bottom right of the part of the screen clear of the menu bar
+and the Dock, 0.45 radians past hanging straight, so she hangs a little over a whole swing if she
+arrived going that way and a little over half of one if not. Over the third of a second before, she
+throws her legs on ahead of her and looks where she will land, her eyes first, and from passing
+under her hand her swing is flung on to the speed that lands her there, so her flight follows on
+from her swing. On a screen so narrow that she rests nearer than her swing would carry her, she
+lets go at the top of it and comes back as she falls. Her hips fly as a thrown weight does; she
+turns over the way the swing turned her and rights herself as she goes, her hand opening, her arms
+spread and her knees drawn up, then her feet reaching apart for the ground. She comes down a step
+short of where she rests, leaning back, her feet apart and her leading foot where it will stay: her
+knees give as fast as her hips were closing on her feet, so the faster she came down the deeper
+they go, and from so high that it would be deeper than a little over a full crouch they give the
+quicker; her hips carry on over that foot and come back as a spring would let them, her arms out to
+steady her, and her trailing foot comes in under her as she rises, already finding her balance over
+the last fifth of a second of it. A little clumsy, she totters first: her hips rock the way she was
+going and back, dying away, her hands out like wings, with a start on her face, and she is still
+for a fifth of a second before anything else, so what follows does not run on from the jump. Then
+she does one of three things with the hand nearer the middle of the screen, chosen by chance each
+time she comes, and rests. She waves: her forearm comes up by her face, palm out, her elbow low and
+turned out, and only her hand rocks, at the wrist, under three times a second, each rock slower and
+smaller than the one before. She curves over at the waist toward the middle of the screen and bends
+forward into it, coming up on her toes, her hips out the other way and the whole of her still
+upright, and her head tips the same way in its own time, later than her waist and held after it, as
+she smiles. Or she wipes her brow: her hand goes up to it, the wrist trailing the arm, her elbow
+high and out so her forearm lies above her eyes, and her eyes shut on a breath; as she draws it
+across to her temple her head turns away under it, her chest and her weight going the same way, and
+she sweeps it off the end of the wipe out and down to her side with a whip of the wrist, more than
+twice as fast as she wiped. The sag comes straight after, with no wait: all of her sags with a long
+breath out, folded at the waist and knees with her head down and her other arm hanging forward, and
+she springs up past straight onto her toes, glad. Or she tidies her fringe: her eyes go up to it
+before her hand does, her head lowered and tipped to her hand, which comes up beside her face,
+hiding neither eye, and stays there while her wrist and fingers stroke the fringe out twice, a
+short stroke, a pause and a longer one, and flick it once; then her eyes come down and she nods
+with them shut in a smile as her hand comes down. They take 2.4, 3.3 and 3.2 seconds after the 0.85
+of her tottering. In each her elbow folds ahead of her arm on the way up and unfolds behind it on
+the way down, so her hand keeps close in front of her and is never thrust out; a reach is quick to
+set off and slow to arrive, a letting fall the other way about, and the beats of a gesture are of
+unequal length with pauses between them, since evenly timed or hurried movement reads as a
+machine's. No two times are the same: each gesture after she lands and each thing she does of her
+own is given its own take by chance, which runs it a little early or late in the middle, a little
+larger or smaller in her body and head, with a slow drift of her weight under it, and leaves its
+first and last moments and her arms as they are, so it still joins what comes before and after
+without a jump and her hands still go where they were made to. The island waits in a peek until she
+pulls, and opens by itself if she has not after two seconds, so a window that failed never keeps it
+shut. Its end sends her off the nearer side of the screen. Standing, she glances the way she will
+go, her eyes first, then turns and sinks with her arms swung back, for three tenths of a second;
+then she pushes off for a tenth, her feet still where they stood as her legs straighten and she
+comes up onto her toes, her arms thrown forward before she leaves the ground; how far she tips and
+how fast her legs straighten are worked out from the way she will fly, so her hips are already
+going as fast as she leaves it. In the air her toes point, her knees come up, her legs scissor and
+her face turns back to whoever she leaves. Caught anywhere else she jumps at once from where she
+is. The next summons brings her in again. Between one part of her coming or going and the next her
+weight goes on as fast as it came, caught, let go, landed or pushed off: nothing stops or starts
+her in a moment, and tests hold her hips to that. She moves in screen points over the whole screen
+while she moves and draws only her own frame at rest; her world is the model's own units laid over
+the screen, so her hair's springs swing with the jumps and her hair is settled wherever she starts
+out of sight. Her knees bend through the model's own leg IK: her hips (センター) are lowered or
+moved over a foot, her pelvis (下半身) canting with her weight, or her feet's IK targets (左足ＩＫ,
+右足ＩＫ) moved, and turned about her toes (found from 左つま先ＩＫ and 右つま先ＩＫ) to point
+them; her elbows (左ひじ, 右ひじ) hinge square to her upper arm and her front so they bend forward,
+her upper arms turn on their length (左腕捩, 右腕捩) to swing a bend out to her side, and her
+fingers' joints (人指, 中指, 薬指, 小指, each １ to ３) curl into a fist; her wrists (左手首,
+右手首) bend toward her palm and rock about the hinge her elbows turn on, which her palms face
+along, and the hand she hangs by is found from the one she holds up. Her frame is as wide as she
+reaches, measured once as she stands posed with her hair fallen, with half again for her hair to
+swing into, so no model is cut off at its sides; twin tails were once measured swinging a third
+further out than they hang as her head turned and nodded, and held to their shape they now keep
+well inside it. Landed, the whole screen stays hers for a second and a half while her hair swings
+on. While she stands for Kyuren the island draws no icosahedron. A model that will not load within
+half a minute, or that fails as she is drawn, is said in settings with why, and the icosahedron
+stands in for it until a model is chosen again. A failure is put down only to the model that
+failed, so one still loading when another is chosen says nothing of the new one.
 
 ## 10. Licensing of dependencies
 

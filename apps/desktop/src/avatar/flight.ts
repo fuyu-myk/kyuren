@@ -23,14 +23,39 @@ export function middleOf(feet: Point, tilt: number, tall: number): Point {
   return { x: feet.x + (up.x * tall) / 2, y: feet.y + (up.y * tall) / 2 };
 }
 
-export function feetOf(middle: Point, tilt: number, tall: number): Point {
-  const up = axis(tilt);
-  return { x: middle.x - (up.x * tall) / 2, y: middle.y - (up.y * tall) / 2 };
-}
-
 /// Thrown from one point so as to come down on another a time later, under a gravity: where it is
 /// after a while.
 export function thrown(from: Point, to: Point, length: number, gravity: number, t: number): Point {
   const rise = (to.y - from.y - (gravity * length * length) / 2) / length;
   return { x: from.x + ((to.x - from.x) * t) / length, y: from.y + rise * t + (gravity * t * t) / 2 };
+}
+
+/// Her weight is about at her hips, this far up her, and a full crouch lowers them by about this
+/// share of her height.
+export const HIPS = 0.55;
+export const SINKS = 0.21;
+
+export function hipsOf(feet: Point, tilt: number, tall: number): Point {
+  const up = axis(tilt);
+  return { x: feet.x + up.x * tall * HIPS, y: feet.y + up.y * tall * HIPS };
+}
+
+export function feetBelow(hips: Point, tilt: number, tall: number): Point {
+  const up = axis(tilt);
+  return { x: hips.x - up.x * tall * HIPS, y: hips.y - up.y * tall * HIPS };
+}
+
+/// Brought to rest somewhere from where it is and how fast it is going, as a spring just short of
+/// swinging past would bring it, the quicker the sooner: where it is after a while. Nothing eased
+/// this way starts or stops with a jolt, whatever it was doing.
+export function settled(from: number, speed: number, to: number, quick: number, t: number): number {
+  const off = from - to;
+  return to + (off + (speed + quick * off) * t) * Math.exp(-quick * t);
+}
+
+/// The same for a spring that swings past and comes back, the less damped the further past.
+export function sprung(from: number, speed: number, to: number, quick: number, damped: number, t: number): number {
+  const off = from - to;
+  const turns = quick * Math.sqrt(1 - damped * damped);
+  return to + Math.exp(-damped * quick * t) * (off * Math.cos(turns * t) + ((speed + damped * quick * off) / turns) * Math.sin(turns * t));
 }
