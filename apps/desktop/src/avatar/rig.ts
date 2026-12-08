@@ -21,6 +21,7 @@ const TUCK_FORWARD = 0.2;
 const STRIDE = 0.18;
 const LIFT = 0.4;
 const TRAIL = 0.25;
+const APART = 0.12;
 /// An elbow fully bent.
 const BENT = 1.6;
 /// Her upper body gives along her spine, half at the waist and half at the chest where a model has
@@ -70,8 +71,9 @@ export function rigOf(mmd: MMD): Rig {
       const up = body.tuck * TUCK_UP;
       const forward = body.tuck * TUCK_FORWARD;
       const out = body.trail * TRAIL;
-      shift(footL, out, up + Math.max(0, -body.kick) * LIFT, forward + body.kick * STRIDE);
-      shift(footR, out, up + Math.max(0, body.kick) * LIFT, forward - body.kick * STRIDE);
+      const apart = body.apart * APART;
+      shift(footL, out + apart, up + Math.max(0, -body.kick) * LIFT, forward + body.kick * STRIDE);
+      shift(footR, out - apart, up + Math.max(0, body.kick) * LIFT, forward - body.kick * STRIDE);
     },
     morphs(weights) {
       for (const [name, weight] of Object.entries(weights)) {

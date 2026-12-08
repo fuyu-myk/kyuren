@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { STILL } from "./body.ts";
 import type { Placement } from "./entrance.ts";
+import { PLAIN } from "./face.ts";
 import { STILLED, swayed, type Sway } from "./sway.ts";
 
 const TALL = 380;
 
-const place = (x: number, y: number, turn = 0, tilt = 0): Placement => ({ x, y, tilt, turn, body: STILL, standing: false, whole: true });
+const place = (x: number, y: number, turn = 0, tilt = 0): Placement => ({ x, y, tilt, turn, body: STILL, face: PLAIN, standing: false, whole: true });
 
 /// Her upper body over a path, a frame at a time, and how it leant at each.
 function through(path: (t: number) => Placement, length: number, fps = 60): { t: number; sway: Sway }[] {

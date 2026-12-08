@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Body } from "./body.ts";
 import { entering, PULL_AT, resting, type Placement, type Screen } from "./entrance.ts";
 import { leaving } from "./leaving.ts";
 
@@ -9,7 +8,7 @@ const island = { x: 756, bottom: 236 };
 const STEP = 1 / 120;
 
 const middle = (place: Placement) => ({ x: place.x + (Math.sin(place.tilt) * screen.tall) / 2, y: place.y - (Math.cos(place.tilt) * screen.tall) / 2 });
-const numbers = (body: Body) => [body.crouch, body.tuck, body.kick, body.trail, body.bow, ...Object.values(body.left), ...Object.values(body.right)];
+const numbers = ({ body, face }: Placement) => [body.crouch, body.tuck, body.kick, body.trail, body.apart, body.bow, ...Object.values(body.left), ...Object.values(body.right), ...Object.values(face)];
 
 /// Every moment of her going, until she is gone.
 function flight(from: Placement): Placement[] {
@@ -51,6 +50,15 @@ test("caught mid-entrance, she jumps at once from where she is, off the nearer s
   assert.ok(flight(hanging).length > 0, "letting go of the island");
 });
 
+test("she jumps off with a wink, her legs scissoring, whether standing or caught mid-entrance", () => {
+  for (const from of [resting(screen), entering(PULL_AT + 0.3, "bottom-left", screen, island)]) {
+    const air = flight(from).filter((place) => !place.standing);
+    assert.ok(Math.max(...air.map((place) => place.face.wink)) > 0.8, "winking");
+    const kicks = air.map((place) => place.body.kick);
+    assert.ok(Math.max(...kicks) - Math.min(...kicks) > 0.5, "legs scissoring");
+  }
+});
+
 test("on a screen or figure with nothing to measure she is still gone, rather than never", () => {
   for (const odd of [{ ...screen, tall: 0 }, { ...screen, width: 0, tall: 0, rest: { x: 0, y: 0 } }]) {
     const ends = Array.from({ length: 360 }, (_, step) => leaving(step * STEP, resting(odd), odd)).some((place) => place === null);
@@ -64,8 +72,8 @@ test("every step of her going follows on from the last and from where she was", 
     for (const now of flight(from)) {
       assert.ok(Math.hypot(now.x - was.x, now.y - was.y) < 45, `moved ${Math.hypot(now.x - was.x, now.y - was.y).toFixed(1)}`);
       assert.ok(Math.abs(now.tilt - was.tilt) < 0.2 && Math.abs(now.turn - was.turn) < 0.1, "turned");
-      const moved = numbers(now.body).map((value, k) => Math.abs(value - (numbers(was.body)[k] ?? 0)));
-      assert.ok(Math.max(...moved) < 0.15, `body moved ${Math.max(...moved).toFixed(2)}`);
+      const moved = numbers(now).map((value, k) => Math.abs(value - (numbers(was)[k] ?? 0)));
+      assert.ok(Math.max(...moved) < 0.15, `body or face moved ${Math.max(...moved).toFixed(2)}`);
       was = now;
     }
   }

@@ -1,13 +1,14 @@
-import { STILL, sided, type Arm, type Body } from "./body.ts";
+import { LIMP, STILL, sided, type Arm, type Body } from "./body.ts";
+import { mixFace, PLAIN, type Face } from "./face.ts";
 import { axis, easeInOut, feetOf, GRAVITY, middleOf, smooth, thrown, type Point } from "./flight.ts";
 
 export type { Point } from "./flight.ts";
 
 /// Where she is at a moment, in points from the screen's top left: her feet, how far she leans
 /// clockwise from upright, how far she has turned to face the screen's right, how she holds
-/// herself, whether her feet are on the ground, and whether she needs the whole screen to move over
-/// or only the frame she rests in.
-export type Placement = { x: number; y: number; tilt: number; turn: number; body: Body; standing: boolean; whole: boolean };
+/// herself, her face, whether her feet are on the ground, and whether she needs the whole screen to
+/// move over or only the frame she rests in.
+export type Placement = { x: number; y: number; tilt: number; turn: number; body: Body; face: Face; standing: boolean; whole: boolean };
 
 /// The screen she moves over: its size, where her feet rest, how tall she stands, and where her left
 /// hand is when held straight up, from her feet, toward her left and upward.
@@ -37,6 +38,9 @@ const KICK = 0.8;
 const DROP = 0.6;
 const LAND = 0.6;
 const SINK = 0.16;
+/// Down, she waves this long, this many times a second.
+const WAVE = 1.2;
+const WAVING = 3;
 /// Her weight is about at her hips, this far up her.
 const HIPS = 0.55;
 
@@ -48,12 +52,21 @@ const INSET = 0.3;
 
 const GRIP: Arm = { raise: 1, swing: 0, bend: 0 };
 
+/// Her face as she goes: curious peeking out, set on the island as she leaps for it, startled to
+/// catch it, laughing as she swings, open-mouthed as she drops, and beaming once down.
+const CURIOUS: Face = { ...PLAIN, smile: 0.6, surprise: 0.3 };
+const INTENT: Face = { ...PLAIN, smile: 0.2, effort: 0.7, open: 0.25 };
+const STARTLED: Face = { ...PLAIN, surprise: 1, open: 0.7 };
+const GLEE: Face = { ...PLAIN, smile: 0.9, laugh: 0.85, open: 0.35 };
+const WHEE: Face = { ...PLAIN, smile: 0.6, surprise: 0.4, open: 0.6 };
+const BEAMING: Face = { ...PLAIN, smile: 1, laugh: 0.3, open: 0.2 };
+
 export function cornerOf(chance: number): Corner {
   return CORNERS[Math.min(CORNERS.length - 1, Math.max(0, Math.floor(chance * CORNERS.length)))] ?? "bottom-right";
 }
 
 export function resting(screen: Screen): Placement {
-  return { ...screen.rest, tilt: 0, turn: 0, body: STILL, standing: true, whole: false };
+  return { ...screen.rest, tilt: 0, turn: 0, body: STILL, face: PLAIN, standing: true, whole: false };
 }
 
 const overshoot = (x: number) => 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
@@ -63,19 +76,20 @@ function baseOf(corner: Corner, screen: Screen): Point {
   return { x: left ? screen.tall * INSET : screen.width - screen.tall * INSET, y: corner.startsWith("top") ? 0 : screen.height };
 }
 
-function peekAt(corner: Corner, screen: Screen, shown: number, wobble: number): Placement {
+function peekAt(corner: Corner, screen: Screen, shown: number, wobble: number, face: Face): Placement {
   const base = baseOf(corner, screen);
   const lean = corner.startsWith("top") ? Math.PI - LEAN : LEAN;
   const tilt = (corner.endsWith("left") ? lean : -lean) + wobble;
   const up = axis(tilt);
   const hidden = (1 - shown) * screen.tall;
-  return { x: base.x - up.x * hidden, y: base.y - up.y * hidden, tilt, turn: 0, body: STILL, standing: false, whole: true };
+  return { x: base.x - up.x * hidden, y: base.y - up.y * hidden, tilt, turn: 0, body: STILL, face, standing: false, whole: true };
 }
 
 function peeking(t: number, corner: Corner, screen: Screen): Placement {
-  if (t < EMERGE) return peekAt(corner, screen, SHOWN * overshoot(t / EMERGE), 0);
-  if (t < EMERGE + HOLD) return peekAt(corner, screen, SHOWN, 0.07 * Math.sin((2 * Math.PI * (t - EMERGE)) / HOLD));
-  return peekAt(corner, screen, SHOWN - 0.05 * easeInOut((t - EMERGE - HOLD) / DIP), 0);
+  const face = mixFace(PLAIN, CURIOUS, smooth(0, EMERGE, t));
+  if (t < EMERGE) return peekAt(corner, screen, SHOWN * overshoot(t / EMERGE), 0, face);
+  if (t < EMERGE + HOLD) return peekAt(corner, screen, SHOWN, 0.07 * Math.sin((2 * Math.PI * (t - EMERGE)) / HOLD), face);
+  return peekAt(corner, screen, SHOWN - 0.05 * easeInOut((t - EMERGE - HOLD) / DIP), 0, face);
 }
 
 /// The way she goes for the island: which way she is going (1 to the right), the hand she reaches
@@ -93,7 +107,7 @@ function pathOf(corner: Corner, screen: Screen, edge: Edge): Path {
 
 /// How long she takes from the summons to standing where she rests.
 export function entranceLength(corner: Corner, screen: Screen, edge: Edge): number {
-  return PULL_AT + pathOf(corner, screen, edge).hang + DROP + LAND;
+  return PULL_AT + pathOf(corner, screen, edge).hang + DROP + LAND + WAVE;
 }
 
 /// Her feet, hanging by a hand held at a point and leaning by a tilt.
@@ -124,9 +138,12 @@ function leaping(s: number, path: Path, screen: Screen, edge: Edge): Placement {
     ...STILL,
     tuck: 0.75 * Math.sin(Math.PI * smooth(0, 0.85, s)),
     kick: 0.5 * arch,
-    ...sided(path.across, { raise: reaching, swing: 0, bend: 0.5 * Math.sin(Math.PI * reaching) }, { raise: 0.15 * s + 0.35 * arch, swing: -0.4 * arch, bend: 0.3 * s }),
+    trail: -path.across * 0.35 * arch,
+    apart: 0.3 * arch,
+    ...sided(path.across, { raise: reaching, swing: 0, bend: 0.5 * Math.sin(Math.PI * reaching) }, { raise: 0.15 * s + 0.35 * arch, swing: -0.6 * arch, bend: 0.3 * s }),
   };
-  return { ...feetOf(middle, tilt, screen.tall), tilt, turn: path.across * 0.45 * arch, body, standing: false, whole: true };
+  const face = mixFace(CURIOUS, INTENT, smooth(0, 0.5, s));
+  return { ...feetOf(middle, tilt, screen.tall), tilt, turn: path.across * 0.45 * arch, body, face, standing: false, whole: true };
 }
 
 /// Hanging, she swings about her hand, which stays on the edge wherever the edge has got to.
@@ -135,14 +152,20 @@ function hanging(h: number, path: Path, edge: Edge): Placement {
   const turning = (swingOf(h + 0.01, path) - swingOf(h - 0.01, path)) / 0.02;
   const letting = smooth(path.hang - 0.3, path.hang, h);
   const jolt = (h / CATCH) * Math.exp(1 - h / CATCH) * (1 - letting);
+  const lively = smooth(0, 0.3, h) * (1 - letting);
+  const kicking = Math.sin((2 * Math.PI * h) / KICK);
+  const free: Arm = { raise: 0.15 + lively * (0.1 + 0.08 * Math.sin((2 * Math.PI * h) / SWING)), swing: -0.7 * lively * kicking, bend: 0.3 + 0.15 * lively };
   const body: Body = {
     ...STILL,
-    tuck: 0.4 * jolt + 0.15 * smooth(0, 0.3, h) * (1 - letting) + 0.3 * letting,
-    kick: 0.75 * Math.sin((2 * Math.PI * h) / KICK) * smooth(0, 0.3, h) * (1 - letting),
+    tuck: 0.4 * jolt + 0.15 * lively + 0.3 * letting,
+    kick: 0.75 * kicking * lively,
     trail: 0.25 * turning * smooth(0, 0.15, h) * (1 - letting),
-    ...sided(path.across, GRIP, { raise: 0.15, swing: 0.12 * Math.sin((2 * Math.PI * h) / SWING), bend: 0.3 }),
+    apart: 0.2 * lively,
+    ...sided(path.across, GRIP, free),
   };
-  return { ...hungFrom({ x: edge.x, y: edge.bottom }, path.hand, tilt), tilt, turn: 0, body, standing: false, whole: true };
+  const startled = smooth(0, 0.1, h) * (1 - smooth(0.15, 0.35, h)) * (1 - letting);
+  const face = mixFace(mixFace(mixFace(INTENT, GLEE, smooth(0.15, 0.4, h)), STARTLED, 0.9 * startled), WHEE, letting);
+  return { ...hungFrom({ x: edge.x, y: edge.bottom }, path.hand, tilt), tilt, turn: 0, body, face, standing: false, whole: true };
 }
 
 /// Let go at the bottom of a swing, she flies down to where she rests, drawing her knees up and
@@ -158,26 +181,41 @@ function dropping(d: number, path: Path, screen: Screen, edge: Edge): Placement 
   const body: Body = {
     ...STILL,
     tuck: (0.3 + 0.35 * Math.sin(Math.PI * Math.min(1, s / 0.7))) * (1 - smooth(0.4, 0.85, s)),
+    apart: 0.3 * smooth(0, 0.3, s) - 0.1 * smooth(0.7, 1, s),
     ...sided(
       path.across,
-      { raise: 1 - 0.85 * smooth(0, 0.5, s), swing: 0, bend: 0.3 * smooth(0, 0.5, s) },
+      { raise: 1 - 0.55 * smooth(0, 0.4, s) - 0.3 * smooth(0.6, 1, s), swing: 0, bend: 0.3 * smooth(0, 0.5, s) },
       { raise: 0.15 + 0.3 * Math.sin(Math.PI * s), swing: 0, bend: 0.3 },
     ),
   };
-  return { ...feetOf(middle, tilt, screen.tall), tilt, turn: toward * 0.4 * Math.sin(Math.PI * s), body, standing: false, whole: true };
+  const face = mixFace(WHEE, BEAMING, smooth(0.75, 1, s));
+  return { ...feetOf(middle, tilt, screen.tall), tilt, turn: toward * 0.4 * Math.sin(Math.PI * s), body, face, standing: false, whole: true };
 }
 
-/// Landing, her knees give and she rises again.
+/// Landing, her knees give and her arms go out to steady her, and she rises again, bringing her feet
+/// together.
 function landing(l: number, screen: Screen): Placement {
   const sink = (l / SINK) * Math.exp(1 - l / SINK) * (1 - smooth(0.6 * LAND, LAND, l));
   const easing = 1 - smooth(0, LAND, l);
-  const arm: Arm = { raise: 0.15 * easing, swing: 0, bend: 0.3 * easing };
-  const body: Body = { ...STILL, crouch: sink, bow: 0.5 * sink, left: arm, right: arm };
-  return { ...screen.rest, tilt: 0, turn: 0, body, standing: true, whole: true };
+  const arm: Arm = { raise: 0.15 * easing + 0.1 * sink, swing: 0.3 * sink, bend: 0.3 * easing };
+  const body: Body = { ...STILL, crouch: sink, bow: 0.5 * sink, apart: 0.2 * (1 - smooth(0.5 * LAND, LAND, l)), left: arm, right: arm };
+  return { ...screen.rest, tilt: 0, turn: 0, body, face: BEAMING, standing: true, whole: true };
+}
+
+/// Down, she turns a little toward the middle of the screen and waves with the hand nearer it, her
+/// face easing as she lowers it.
+function waving(w: number, screen: Screen): Placement {
+  const toward = Math.sign(screen.width / 2 - screen.rest.x) || -1;
+  const up = smooth(0, 0.25, w) * (1 - smooth(WAVE - 0.3, WAVE, w));
+  const hand: Arm = { raise: up * (0.85 + 0.12 * Math.sin(2 * Math.PI * WAVING * w)), swing: 0.2 * up, bend: 0.35 * up };
+  const body: Body = { ...STILL, ...sided(toward, hand, LIMP) };
+  const face = mixFace(BEAMING, PLAIN, smooth(0.6 * WAVE, WAVE, w));
+  return { ...screen.rest, tilt: 0, turn: toward * 0.12 * up, body, face, standing: true, whole: true };
 }
 
 /// Where she is a time after the summons: out of a corner, leaping for the island to catch its edge
-/// by one hand and pull it open with her weight, dangling, and letting go to land where she rests.
+/// by one hand and pull it open with her weight, dangling, letting go to land where she rests, and
+/// waving.
 /// The island's edge is where it has got to as she hangs from it.
 export function entering(t: number, corner: Corner, screen: Screen, edge: Edge): Placement {
   if (t < PEEK) return peeking(t, corner, screen);
@@ -189,5 +227,7 @@ export function entering(t: number, corner: Corner, screen: Screen, edge: Edge):
   if (d < DROP) return dropping(d, path, screen, edge);
   const l = d - DROP;
   if (l < LAND) return landing(l, screen);
+  const w = l - LAND;
+  if (w < WAVE) return waving(w, screen);
   return resting(screen);
 }

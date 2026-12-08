@@ -1,5 +1,6 @@
 import type { MMD } from "@moeru/three-mmd";
 import { STILL } from "@/avatar/body";
+import { faceMorphs } from "@/avatar/face";
 import { CORNERS, cornerOf, entering, entranceLength, PULL_AT, resting, type Corner, type Edge, type Placement, type Screen } from "@/avatar/entrance";
 import { loadFigureWithin, settle, spanOf } from "@/avatar/figure";
 import { buttons, choice, section, slider, toggle } from "@/avatar/lab/knobs";
@@ -14,8 +15,8 @@ import { STILLED, SWAYING, swayed, type Sway, type SwayFeel } from "@/avatar/swa
 import { restingFeet, viewOf, worldOf, type View } from "@/avatar/view";
 
 /// Everything the playground lets be changed, kept between visits.
-type Settings = { springs: Tuning; sway: SwayFeel; speed: number };
-const DEFAULTS: Settings = { springs: TUNED, sway: SWAYING, speed: 1 };
+type Settings = { springs: Tuning; sway: SwayFeel; expression: number; speed: number };
+const DEFAULTS: Settings = { springs: TUNED, sway: SWAYING, expression: 1, speed: 1 };
 const KEPT = "kyuren-avatar-lab";
 
 /// The island on a screen 982 points tall: peeking, and open, and how it grows once pulled.
@@ -174,6 +175,7 @@ function draw(now: number): void {
       one.rig.pose(pose, at.body, sway.lean);
       one.mmd.mesh.updateMatrixWorld(true);
       one.mmd.update(dt);
+      one.rig.morphs(faceMorphs(at.face, 0, {}, settings.expression));
       stage.renderer.render(stage.scene, stage.camera);
     }
     Object.assign(outline.style, { left: `${rest.x}px`, top: `${rest.y}px`, width: `${rest.width}px`, height: `${rest.height}px`, display: framed ? "block" : "none" });
@@ -259,6 +261,10 @@ function knobs(): void {
     const set = slider(upper, { label, min, max, step, value: settings.sway[key], set: (value) => swaySet({ [key]: value }) });
     resets.push((from) => set(from.sway[key]));
   }
+
+  const faced = section(panel, "Face", "How strongly her face shows what she does: 0 keeps it still, 1 as made.");
+  const expression = slider(faced, { label: "Expression", min: 0, max: 1.5, step: 0.05, value: settings.expression, set: (value) => save({ ...settings, expression: value }) });
+  resets.push((from) => expression(from.expression));
 
   const copied = section(panel, "Values", "Copy these and send them over to make them her defaults.");
   copied.append(values);

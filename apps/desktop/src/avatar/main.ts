@@ -3,6 +3,7 @@ import { closedAt, nextBlink, over, type Blink } from "@/avatar/blink";
 import { avatarChoice, modelToDraw, modelUrl, ORB, type Choice } from "@/avatar/choice";
 import { STILL } from "@/avatar/body";
 import { cornerOf, entering, entranceLength, PULL_AT, resting, type Corner, type Edge, type Placement, type Screen } from "@/avatar/entrance";
+import { faceMorphs } from "@/avatar/face";
 import { disposeFigure, loadFigureWithin, settle, spanOf } from "@/avatar/figure";
 import { leaving } from "@/avatar/leaving";
 import { CLOSED, mouthStep, vowelsOf, type Mouth } from "@/avatar/mouth";
@@ -217,7 +218,7 @@ function draw(now: number, one: Figure): void {
   mmd.update(dt);
   if (over(t, blink)) blink = nextBlink(t);
   mouth = mouthStep(mouth, energy, voice === "speaking", dt);
-  rig.morphs({ まばたき: closedAt(t, blink), ...vowelsOf(mouth, t) });
+  rig.morphs(faceMorphs(at.face, closedAt(t, blink), vowelsOf(mouth, t)));
   stage.renderer.render(stage.scene, stage.camera);
 }
 

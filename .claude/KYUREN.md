@@ -891,36 +891,43 @@ same channel, so it moves only while she is the one speaking. Her upper body giv
 feels as she moves: landing, she bows under her weight and comes back past upright, pushed sideways
 she leans away from the push, and turned quickly she lags behind her hips. It is a damped spring
 felt from how her hips move, given half at the waist and half at the chest, and her head keeps
-steadier than her body, so it trails it. Bones and morphs are found by the names every MMD model
-shares: 上半身, and 上半身2 where a model has one, 首, 頭, 左腕 and 右腕, and まばたき, あ, い, う, え and お.
+steadier than her body, so it trails it. Her face follows what she does: curious as she peeks, set
+on the island as she leaps, startled to catch it, laughing as she swings, open-mouthed as she
+drops, beaming as she lands and waves, and winking as she jumps off; at rest it is still. A laugh
+or a wink keeps her blink from shutting her eyes again, and her mouth is as open as the wider of
+her face and her voice. Bones and morphs are found by the names every MMD model shares: 上半身, and
+上半身2 where a model has one, 首, 頭, 左腕 and 右腕, and まばたき, あ, い, う, え, お, にこり, 笑い, びっくり, 上, キリッ, 真面目
+and ウィンク, with 口角上げ左 and 口角上げ右 for a smile where a model has them.
 
 **Presence.** A summons brings her in. Her head and shoulders come out of a corner chosen at
 random, leaning in from below the screen or hanging down from above it. She leaps for the island
-under her own weight, turned toward it with her knees drawn up, or tumbles down out of a top
-corner, and catches its bottom edge in the hand nearer it at the top of the leap; her weight pulls
-it open and she hangs from the edge as it grows, swinging on the way she was going about her hand,
-where her weight hangs below it, her legs kicking and trailing the swing. She lets go at the bottom
-of a swing toward the bottom right of the part of the screen clear of the menu bar and the Dock, so
-she hangs a whole swing if she arrived going that way and half of one if not; she flies down to it
-with her knees drawn up, lands on her feet there with her knees giving, and rests. The island waits
-in a peek until she pulls, and opens by itself if she has not after two seconds, so a window that
-failed never keeps it shut. Its end sends her off the nearer side of the screen: standing, she
-crouches with her arms swung back and turns toward it, then jumps up and off with her arms thrown
-up; caught anywhere else she jumps at once from where she is. The next summons brings her in again.
-She moves in screen points over the whole screen while she moves and draws only her own frame at
-rest; her world is the model's own units laid over the screen, so her hair's springs swing with the
-jumps and her hair is settled wherever she starts out of sight. Her knees bend through the model's
-own leg IK: her hips (センター) are lowered or her feet's IK targets (左足ＩＫ, 右足ＩＫ) moved, and her elbows
-(左ひじ, 右ひじ) bend; the hand she hangs by is found from 左手首 as she holds it up. Her frame is as wide
-as she reaches, measured once as she stands posed with her hair fallen, with half again for her
-hair to swing into, so no model is cut off at its sides; twin tails were once measured swinging a
-third further out than they hang as her head turned and nodded, and held to their shape they now
-keep well inside it. Landed, the whole screen stays
-hers for a second and a half while her hair swings on. While she stands for Kyuren the island draws
-no icosahedron. A model that will not load within half a minute, or that fails as she is drawn, is
-said in settings with why, and the icosahedron stands in for it until a model is chosen again. A
-failure is put down only to the model that failed, so one still loading when another is chosen says
-nothing of the new one.
+under her own weight, turned toward it with her knees drawn up and her legs parted and trailing,
+her free arm out to balance her, or tumbles down out of a top corner, and catches its bottom edge
+in the hand nearer it at the top of the leap; her weight pulls it open and she hangs from the edge
+as it grows, swinging on the way she was going about her hand, where her weight hangs below it, her
+legs kicking and trailing the swing and her free arm swinging against them. She lets go at the
+bottom of a swing toward the bottom right of the part of the screen clear of the menu bar and the
+Dock, so she hangs a whole swing if she arrived going that way and half of one if not; she flies
+down to it with her arms spread and her knees drawn up, lands on her feet there with her knees
+giving and her arms out to steady her, turns a little toward the middle of the screen, waves with
+the hand nearer it for a second or so, and rests. The island waits in a peek until she pulls, and
+opens by itself if she has not after two seconds, so a window that failed never keeps it shut. Its
+end sends her off the nearer side of the screen: standing, she crouches with her arms swung back
+and turns toward it, then jumps up and off with her arms thrown up and her legs scissoring; caught
+anywhere else she jumps at once from where she is. The next summons brings her in again. She moves
+in screen points over the whole screen while she moves and draws only her own frame at rest; her
+world is the model's own units laid over the screen, so her hair's springs swing with the jumps and
+her hair is settled wherever she starts out of sight. Her knees bend through the model's own leg
+IK: her hips (センター) are lowered or her feet's IK targets (左足ＩＫ, 右足ＩＫ) moved, and her elbows (左ひじ,
+右ひじ) bend; the hand she hangs by is found from 左手首 as she holds it up. Her frame is as wide as she
+reaches, measured once as she stands posed with her hair fallen, with half again for her hair to
+swing into, so no model is cut off at its sides; twin tails were once measured swinging a third
+further out than they hang as her head turned and nodded, and held to their shape they now keep
+well inside it. Landed, the whole screen stays hers for a second and a half while her hair swings
+on. While she stands for Kyuren the island draws no icosahedron. A model that will not load within
+half a minute, or that fails as she is drawn, is said in settings with why, and the icosahedron
+stands in for it until a model is chosen again. A failure is put down only to the model that
+failed, so one still loading when another is chosen says nothing of the new one.
 
 ## 10. Licensing of dependencies
 
