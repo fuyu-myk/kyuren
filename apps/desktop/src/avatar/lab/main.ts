@@ -1,5 +1,5 @@
 import type { MMD } from "@moeru/three-mmd";
-import { STILL } from "@/avatar/body";
+import { LIMP, STILL } from "@/avatar/body";
 import { faceMorphs } from "@/avatar/face";
 import { CORNERS, cornerOf, entering, entranceLength, PULL_AT, resting, type Corner, type Edge, type Placement, type Screen } from "@/avatar/entrance";
 import { loadFigureWithin, settle, spanOf } from "@/avatar/figure";
@@ -297,7 +297,7 @@ async function start(): Promise<void> {
   const rig = rigOf(mmd);
   settle(mmd, () => rig.pose(pose, STILL));
   const span = spanOf(mmd);
-  rig.pose(pose, { ...STILL, left: { raise: 1, swing: 0, bend: 0 } });
+  rig.pose(pose, { ...STILL, left: { ...LIMP, raise: 1 } });
   const hand = rig.hand() ?? { x: span.top * 0.11, y: span.top * 1.06 };
   rig.pose(pose, STILL);
   mmd.mesh.rotation.order = "ZYX";

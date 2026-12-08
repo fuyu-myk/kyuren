@@ -53,7 +53,7 @@ test("she leaps for the island, turning the way she goes, legs drawn up and her 
     const leading = fromLeft(corner) ? mid.body.left : mid.body.right;
     assert.ok(Math.sign(mid.turn) === (fromLeft(corner) ? 1 : -1) && Math.abs(mid.turn) > 0.3, `${corner}: facing the way she goes`);
     assert.ok(mid.body.tuck > 0.3, `${corner}: knees up in the air`);
-    assert.ok(leading.raise > 0.5, `${corner}: reaching up`);
+    assert.ok(leading.raise > 0.5 && leading.grip < 0.2, `${corner}: reaching up, her hand open`);
     assert.ok(Math.sign(mid.body.trail) === (fromLeft(corner) ? -1 : 1) && mid.body.apart > 0.1, `${corner}: legs parted, trailing behind`);
   }
 });
@@ -79,6 +79,7 @@ test("she catches the edge with one hand and hangs by it, wherever the edge has 
         assert.ok(near(hand.x, 756, 1) && near(hand.y, bottom, 1), `${corner} ${after}s: hand on the edge at ${bottom}`);
         const [holding, free] = fromLeft(corner) ? [place.body.left, place.body.right] : [place.body.right, place.body.left];
         assert.ok(holding.raise === 1 && free.raise < 0.5, `${corner}: by one hand`);
+        assert.ok(holding.grip === 1 && free.grip === 0, `${corner}: gripping it in her fist`);
         assert.ok(place.turn === 0, `${corner}: facing out as she hangs`);
       }
     }
@@ -104,6 +105,7 @@ test("flying down she spreads her arms and parts her legs, and lands with her fe
   for (const corner of CORNERS) {
     const land = touchdown(corner);
     const flying = entering(land - DROP / 2, corner, screen, island).body;
+    assert.ok(flying.left.grip < 0.1 && flying.right.grip < 0.1, `${corner}: her hand opened as she let go`);
     assert.ok(flying.left.raise > 0.3 && flying.right.raise > 0.3, `${corner}: arms out`);
     assert.ok(flying.apart > 0.15, `${corner}: legs parted`);
     assert.ok(entering(land + 0.12, corner, screen, island).body.apart > 0.1, `${corner}: feet apart as she lands`);
@@ -129,11 +131,14 @@ test("down, she waves with the hand nearer the middle of the screen, then rests 
     const length = entranceLength(corner, screen, island);
     const after = range(land, length, STEP).map((t) => entering(t, corner, screen, island));
     assert.ok(after.every((place) => place.standing && place.x === screen.rest.x && place.y === screen.rest.y), `${corner}: on her feet where she rests`);
-    const waving = after.map((place) => place.body.right.raise);
-    assert.ok(Math.max(...waving) > 0.7 && Math.max(...after.map((place) => place.body.left.raise)) < 0.4, `${corner}: her right hand up, toward the middle`);
-    const up = waving.filter((raise) => raise > 0.6);
-    const turns = up.slice(2).filter((raise, k) => (raise - up[k + 1]!) * (up[k + 1]! - up[k]!) < 0).length;
-    assert.ok(turns >= 3, `${corner}: waving to and fro, ${turns} turns`);
+    const hand = after.map((place) => place.body.right);
+    assert.ok(Math.max(...hand.map((arm) => arm.bend)) > 1.2, `${corner}: her right forearm up, toward the middle`);
+    assert.ok(Math.max(...hand.map((arm) => arm.raise)) < 0.3, `${corner}: her elbow kept low`);
+    assert.ok(after.filter((place) => place.body.right.bend > 1.2).every((place) => place.body.left.bend < 0.1), `${corner}: the other arm at rest`);
+    assert.ok(Math.max(...hand.map((arm) => arm.twist)) > 1, `${corner}: her forearm turned out, up by her face`);
+    const up = hand.filter((arm) => arm.bend > 1.2).map((arm) => arm.bend);
+    const turns = up.slice(2).filter((bend, k) => (bend - up[k + 1]!) * (up[k + 1]! - up[k]!) < 0).length;
+    assert.ok(turns >= 3, `${corner}: her hand rocking to and fro at the elbow, ${turns} turns`);
     assert.ok(length - land < 2.2, `${corner}: not for long`);
   }
 });

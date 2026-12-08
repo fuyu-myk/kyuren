@@ -50,7 +50,7 @@ const SHOWN = 0.34;
 const LEAN = 0.6;
 const INSET = 0.3;
 
-const GRIP: Arm = { raise: 1, swing: 0, bend: 0 };
+const GRIP: Arm = { ...LIMP, raise: 1, grip: 1 };
 
 /// Her face as she goes: curious peeking out, set on the island as she leaps for it, startled to
 /// catch it, laughing as she swings, open-mouthed as she drops, and beaming once down.
@@ -140,7 +140,11 @@ function leaping(s: number, path: Path, screen: Screen, edge: Edge): Placement {
     kick: 0.5 * arch,
     trail: -path.across * 0.35 * arch,
     apart: 0.3 * arch,
-    ...sided(path.across, { raise: reaching, swing: 0, bend: 0.5 * Math.sin(Math.PI * reaching) }, { raise: 0.15 * s + 0.35 * arch, swing: -0.6 * arch, bend: 0.3 * s }),
+    ...sided(
+      path.across,
+      { ...LIMP, raise: reaching, bend: 0.5 * Math.sin(Math.PI * reaching), grip: smooth(0.75, 1, s) },
+      { ...LIMP, raise: 0.15 * s + 0.35 * arch, swing: -0.6 * arch, bend: 0.3 * s },
+    ),
   };
   const face = mixFace(CURIOUS, INTENT, smooth(0, 0.5, s));
   return { ...feetOf(middle, tilt, screen.tall), tilt, turn: path.across * 0.45 * arch, body, face, standing: false, whole: true };
@@ -154,7 +158,7 @@ function hanging(h: number, path: Path, edge: Edge): Placement {
   const jolt = (h / CATCH) * Math.exp(1 - h / CATCH) * (1 - letting);
   const lively = smooth(0, 0.3, h) * (1 - letting);
   const kicking = Math.sin((2 * Math.PI * h) / KICK);
-  const free: Arm = { raise: 0.15 + lively * (0.1 + 0.08 * Math.sin((2 * Math.PI * h) / SWING)), swing: -0.7 * lively * kicking, bend: 0.3 + 0.15 * lively };
+  const free: Arm = { ...LIMP, raise: 0.15 + lively * (0.1 + 0.08 * Math.sin((2 * Math.PI * h) / SWING)), swing: -0.7 * lively * kicking, bend: 0.3 + 0.15 * lively };
   const body: Body = {
     ...STILL,
     tuck: 0.4 * jolt + 0.15 * lively + 0.3 * letting,
@@ -184,8 +188,8 @@ function dropping(d: number, path: Path, screen: Screen, edge: Edge): Placement 
     apart: 0.3 * smooth(0, 0.3, s) - 0.1 * smooth(0.7, 1, s),
     ...sided(
       path.across,
-      { raise: 1 - 0.55 * smooth(0, 0.4, s) - 0.3 * smooth(0.6, 1, s), swing: 0, bend: 0.3 * smooth(0, 0.5, s) },
-      { raise: 0.15 + 0.3 * Math.sin(Math.PI * s), swing: 0, bend: 0.3 },
+      { ...LIMP, raise: 1 - 0.55 * smooth(0, 0.4, s) - 0.3 * smooth(0.6, 1, s), bend: 0.3 * smooth(0, 0.5, s), grip: 1 - smooth(0, 0.25, s) },
+      { ...LIMP, raise: 0.15 + 0.3 * Math.sin(Math.PI * s), bend: 0.3 },
     ),
   };
   const face = mixFace(WHEE, BEAMING, smooth(0.75, 1, s));
@@ -197,17 +201,18 @@ function dropping(d: number, path: Path, screen: Screen, edge: Edge): Placement 
 function landing(l: number, screen: Screen): Placement {
   const sink = (l / SINK) * Math.exp(1 - l / SINK) * (1 - smooth(0.6 * LAND, LAND, l));
   const easing = 1 - smooth(0, LAND, l);
-  const arm: Arm = { raise: 0.15 * easing + 0.1 * sink, swing: 0.3 * sink, bend: 0.3 * easing };
+  const arm: Arm = { ...LIMP, raise: 0.15 * easing + 0.1 * sink, swing: 0.3 * sink, bend: 0.3 * easing };
   const body: Body = { ...STILL, crouch: sink, bow: 0.5 * sink, apart: 0.2 * (1 - smooth(0.5 * LAND, LAND, l)), left: arm, right: arm };
   return { ...screen.rest, tilt: 0, turn: 0, body, face: BEAMING, standing: true, whole: true };
 }
 
-/// Down, she turns a little toward the middle of the screen and waves with the hand nearer it, her
-/// face easing as she lowers it.
+/// Down, she turns a little toward the middle of the screen and gives a small wave with the hand
+/// nearer it: her elbow low and turned out so her forearm comes up by her face, palm out, rocking
+/// to and fro at the elbow, her face easing as she lowers it.
 function waving(w: number, screen: Screen): Placement {
   const toward = Math.sign(screen.width / 2 - screen.rest.x) || -1;
   const up = smooth(0, 0.25, w) * (1 - smooth(WAVE - 0.3, WAVE, w));
-  const hand: Arm = { raise: up * (0.85 + 0.12 * Math.sin(2 * Math.PI * WAVING * w)), swing: 0.2 * up, bend: 0.35 * up };
+  const hand: Arm = { ...LIMP, raise: 0.1 * up, twist: 1.3 * up, bend: up * (1.55 + 0.15 * Math.sin(2 * Math.PI * WAVING * w)) };
   const body: Body = { ...STILL, ...sided(toward, hand, LIMP) };
   const face = mixFace(BEAMING, PLAIN, smooth(0.6 * WAVE, WAVE, w));
   return { ...screen.rest, tilt: 0, turn: toward * 0.12 * up, body, face, standing: true, whole: true };

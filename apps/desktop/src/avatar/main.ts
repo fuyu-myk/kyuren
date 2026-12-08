@@ -1,7 +1,7 @@
 import type { MMD } from "@moeru/three-mmd";
 import { closedAt, nextBlink, over, type Blink } from "@/avatar/blink";
 import { avatarChoice, modelToDraw, modelUrl, ORB, type Choice } from "@/avatar/choice";
-import { STILL } from "@/avatar/body";
+import { LIMP, STILL } from "@/avatar/body";
 import { cornerOf, entering, entranceLength, PULL_AT, resting, type Corner, type Edge, type Placement, type Screen } from "@/avatar/entrance";
 import { faceMorphs } from "@/avatar/face";
 import { disposeFigure, loadFigureWithin, settle, spanOf } from "@/avatar/figure";
@@ -159,7 +159,7 @@ function adopt(mmd: MMD, url: string, name: string): void {
     const span = spanOf(mmd);
     view = viewOf(span);
     top = span.top;
-    rig.pose(pose, { ...STILL, left: { raise: 1, swing: 0, bend: 0 } });
+    rig.pose(pose, { ...STILL, left: { ...LIMP, raise: 1 } });
     hand = rig.hand() ?? { x: top * HAND.x, y: top * HAND.y };
     rig.pose(pose, STILL);
   } catch (failure) {

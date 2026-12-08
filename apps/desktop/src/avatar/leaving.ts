@@ -1,4 +1,4 @@
-import { mixBody, STILL, type Arm, type Body } from "./body.ts";
+import { LIMP, mixBody, STILL, type Arm, type Body } from "./body.ts";
 import type { Placement, Screen } from "./entrance.ts";
 import { mixFace, PLAIN, type Face } from "./face.ts";
 import { easeInOut, feetOf, GRAVITY, middleOf, smooth } from "./flight.ts";
@@ -19,7 +19,7 @@ const INTO = 0.3;
 /// Her legs straighten under her as she pushes off.
 const PUSH = 0.12;
 
-const BACK: Arm = { raise: 0.1, swing: -0.7, bend: 0.2 };
+const BACK: Arm = { ...LIMP, raise: 0.1, swing: -0.7, bend: 0.2 };
 const CROUCHED: Body = { ...STILL, crouch: 0.5, bow: 0.35, apart: 0.15, left: BACK, right: BACK };
 /// Smiling as she gets ready, and winking as she goes.
 const READY: Face = { ...PLAIN, smile: 0.7 };
@@ -34,7 +34,7 @@ function crouching(k: number, from: Placement, away: number): Placement {
 /// In the air: legs straightening as she pushes off, arms thrown forward and up, knees drawn up,
 /// her legs scissoring once.
 function airborne(f: number): Body {
-  const up: Arm = { raise: 0.1, swing: -0.7 + 2.9 * smooth(0, 0.3, f), bend: 0.2 };
+  const up: Arm = { ...LIMP, raise: 0.1, swing: -0.7 + 2.9 * smooth(0, 0.3, f), bend: 0.2 };
   return {
     ...STILL,
     crouch: 0.5 * (1 - smooth(0, PUSH, f)),
