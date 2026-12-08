@@ -32,10 +32,10 @@ export type Feel = { back: number; damping: number };
 export type Tuning = { hair: Feel; cloth: Feel; held: Feel; weight: number; felt: number; collide: boolean; outward: number };
 
 export const TUNED: Tuning = {
-  hair: { back: 2, damping: 0.7 },
-  cloth: { back: 2.5, damping: 0.8 },
-  held: { back: 12, damping: 0.9 },
-  weight: 0,
+  hair: { back: 2, damping: 0.65 },
+  cloth: { back: 1, damping: 0.75 },
+  held: { back: 4, damping: 0.65 },
+  weight: 0.25,
   felt: 1,
   collide: true,
   outward: 1.3,

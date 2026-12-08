@@ -22,7 +22,7 @@ export type SwayFeel = { hertz: number; damping: number; heavier: number; lighte
 
 /// It swings back about twice a second, the swing dying away over a second or so, and she bows
 /// under her weight more than she straightens without it.
-export const SWAYING: SwayFeel = { hertz: 1.8, damping: 0.35, heavier: 1.2, lighter: 0.4, sideways: 1.1, turning: 0.4, limit: 0.3 };
+export const SWAYING: SwayFeel = { hertz: 1.8, damping: 0.35, heavier: 1.2, lighter: 0.5, sideways: 1.4, turning: 0.4, limit: 0.3 };
 
 /// Her weight is about at her hips, this far up her.
 const HIPS = 0.55;
