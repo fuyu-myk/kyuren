@@ -13,9 +13,9 @@ importers:
       '@moeru/three-mmd':
         specifier: 0.2.0-beta.3
         version: 0.2.0-beta.3(@types/three@0.187.0)(three@0.187.0)
-      '@moeru/three-mmd-physics-springbone':
-        specifier: 0.2.0-beta.3
-        version: 0.2.0-beta.3(@moeru/three-mmd@0.2.0-beta.3(@types/three@0.187.0)(three@0.187.0))(@types/three@0.187.0)(three@0.187.0)
+      '@pixiv/three-vrm-springbone':
+        specifier: 3.6.1
+        version: 3.6.1(three@0.187.0)
       '@tauri-apps/api':
         specifier: ^2
         version: 2.11.1
@@ -120,13 +120,6 @@ packages:
 
   '@dimforge/rapier3d-compat@0.12.0':
     resolution: {integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==}
-
-  '@moeru/three-mmd-physics-springbone@0.2.0-beta.3':
-    resolution: {integrity: sha512-XFU3lu8Qpx+snaSLIgEMq0q73PcTtg1rK4dZwXNzSr/g6JdTnnKpYauDrqwkTWWUL5YtSEfqpuO4+rUiOc5HPg==}
-    peerDependencies:
-      '@moeru/three-mmd': ^0.2.0-beta.3
-      '@types/three': '>=0.184.0'
-      three: '>=0.184.0'
 
   '@moeru/three-mmd@0.2.0-beta.3':
     resolution: {integrity: sha512-HdkMY/sv3W435Rtu458FKIIs6gve8OtsqjYVSATau1bnsHmAuXwD1U1zZ1FdzDkRyke81fIn7rS+SY+cWVrOxg==}
@@ -658,13 +651,6 @@ snapshots:
       json-schema: 0.4.0
 
   '@dimforge/rapier3d-compat@0.12.0': {}
-
-  '@moeru/three-mmd-physics-springbone@0.2.0-beta.3(@moeru/three-mmd@0.2.0-beta.3(@types/three@0.187.0)(three@0.187.0))(@types/three@0.187.0)(three@0.187.0)':
-    dependencies:
-      '@moeru/three-mmd': 0.2.0-beta.3(@types/three@0.187.0)(three@0.187.0)
-      '@pixiv/three-vrm-springbone': 3.6.1(three@0.187.0)
-      '@types/three': 0.187.0
-      three: 0.187.0
 
   '@moeru/three-mmd@0.2.0-beta.3(@types/three@0.187.0)(three@0.187.0)':
     dependencies:

@@ -2,10 +2,12 @@ import type { MMD } from "@moeru/three-mmd";
 import { Vector3, type Bone } from "three";
 import type { Body } from "@/avatar/body";
 import { held, type Angles, type Pose } from "@/avatar/pose";
+import { UPRIGHT, type Lean } from "@/avatar/sway";
 
 /// The bones a pose moves, by the names every MMD model shares.
 const BONES = { upper: "上半身", neck: "首", head: "頭", armL: "左腕", armR: "右腕" } as const;
 const ELBOWS = ["左ひじ", "右ひじ"] as const;
+const CHEST = "上半身2";
 /// Her hips, lowered to bend her knees while the legs' IK keeps her feet where they are.
 const CENTRE = "センター";
 const FEET = ["左足ＩＫ", "右足ＩＫ"] as const;
@@ -21,9 +23,13 @@ const LIFT = 0.4;
 const TRAIL = 0.25;
 /// An elbow fully bent.
 const BENT = 1.6;
+/// Her upper body gives along her spine, half at the waist and half at the chest where a model has
+/// one, and her head keeps steadier than her body, so it trails it.
+const AT_CHEST = 0.5;
+const STEADY = 0.5;
 
 export type Rig = {
-  pose(pose: Pose, body: Body): void;
+  pose(pose: Pose, body: Body, lean?: Lean): void;
   morphs(weights: Record<string, number>): void;
   /// Where her left hand is as she is posed now, in her world, or nothing for a model without one.
   hand(): { x: number; y: number } | null;
@@ -34,6 +40,7 @@ export function rigOf(mmd: MMD): Rig {
   const named = (name: string): Bone | undefined => bones.find((one) => one.name === name);
   const moved = Object.fromEntries(Object.entries(BONES).map(([part, name]) => [part, named(name)])) as Record<keyof Pose, Bone | undefined>;
   const [elbowL, elbowR] = ELBOWS.map(named);
+  const chest = named(CHEST);
   const centre = named(CENTRE);
   const [footL, footR] = FEET.map(named);
   const wrist = named(WRIST);
@@ -50,9 +57,13 @@ export function rigOf(mmd: MMD): Rig {
     if (bone && from) bone.position.set(from.x + x * legs, from.y + y * legs, from.z + z * legs);
   };
   return {
-    pose(pose, body) {
+    pose(pose, body, lean = UPRIGHT) {
+      const share = chest ? AT_CHEST : 0;
+      const given = (angles: Angles, k: number): Angles => [angles[0] + lean.bend * k, angles[1] + lean.twist * k, angles[2] - lean.side * k];
       const holding = held(pose, body);
-      for (const part of Object.keys(moved) as Array<keyof Pose>) turn(moved[part], holding[part]);
+      const leaning = { ...holding, upper: given(holding.upper, 1 - share), head: given(holding.head, -STEADY) };
+      for (const part of Object.keys(moved) as Array<keyof Pose>) turn(moved[part], leaning[part]);
+      turn(chest, given([0, 0, 0], share));
       elbowL?.rotation.set(0, body.left.bend * BENT, 0);
       elbowR?.rotation.set(0, -body.right.bend * BENT, 0);
       shift(centre, 0, -body.crouch * SINK, 0);

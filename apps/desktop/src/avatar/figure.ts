@@ -1,6 +1,6 @@
 import { MMDLoader, type MMD } from "@moeru/three-mmd";
-import { MMDSpringBonePlugin } from "@moeru/three-mmd-physics-springbone";
 import { ImageLoader, Loader, LoadingManager, Texture, Vector3, type Material } from "three";
+import { ModelSprings } from "@/avatar/physics";
 import type { Span } from "@/avatar/view";
 
 /// A model's own textures are often many and 2048 square, which would hold half a gigabyte of
@@ -50,7 +50,7 @@ function materialsOf(mmd: MMD): Material[] {
 export async function loadFigure(url: string): Promise<MMD> {
   const manager = new LoadingManager();
   manager.addHandler(/\.(png|jpe?g|bmp|gif|webp)$/i, new SmallTextures(manager));
-  return new MMDLoader(manager).register(MMDSpringBonePlugin).loadAsync(url);
+  return new MMDLoader(manager).register(ModelSprings).loadAsync(url);
 }
 
 /// A load that never ends would leave nothing standing for Kyuren, so one that takes too long is a

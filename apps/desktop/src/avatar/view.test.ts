@@ -3,10 +3,10 @@ import { test } from "node:test";
 import { frustumOf, restingFeet, viewOf, worldOf } from "./view.ts";
 
 test("her view is as wide as the wider of her sides with room for her hair to swing, and as tall as she is", () => {
-  const view = viewOf({ left: -10.4, right: 9.7, top: 21.9 });
-  assert.ok(view.width / 2 >= 11.41, `${view.width / 2} either side holds her hair at its widest while she moves`);
-  assert.ok(view.width / 2 < 14, "and not so wide that a frame is mostly empty");
-  assert.ok(view.height > 21.9 && view.height < 23, `${view.height} tall`);
+  const view = viewOf({ left: -5.2, right: 4.8, top: 21.3 });
+  assert.ok(view.width / 2 >= 7.08, `${view.width / 2} either side holds her hair at its widest as she stands`);
+  assert.ok(view.width / 2 < 8.5, "and not so wide that a frame is mostly empty");
+  assert.ok(view.height > 21.3 && view.height < 22.5, `${view.height} tall`);
 });
 
 test("a figure leaning to one side still has the whole of it in view, centred where she stands", () => {

@@ -10,6 +10,7 @@ import { blendPose, poseAt, type Pose, type Voice } from "@/avatar/pose";
 import { restingRect, type Rect } from "@/avatar/rest";
 import { rigOf, type Rig } from "@/avatar/rig";
 import { makeStage, showFrame } from "@/avatar/stage";
+import { STILLED, swayed, type Sway } from "@/avatar/sway";
 import { restingFeet, viewOf, worldOf, type View } from "@/avatar/view";
 import { command, insideTauri, on } from "@/island/channels";
 
@@ -19,6 +20,8 @@ const LOAD_LIMIT = 30_000;
 /// For a model with no wrist bones, about where a raised left hand reaches, out from her middle and
 /// up above her head.
 const HAND = { x: 0.11, y: 1.06 };
+/// Landed, her hair swings on past her own frame for a moment, so the whole screen stays hers this long.
+const SWAYING = 1500;
 
 const canvas = document.getElementById("figure") as HTMLCanvasElement;
 const stage = makeStage(canvas);
@@ -39,7 +42,7 @@ interface Figure {
 type Act =
   | { kind: "away" }
   | { kind: "entering"; since: number; corner: Corner; pulled: boolean }
-  | { kind: "resting" }
+  | { kind: "resting"; since: number }
   | { kind: "leaving"; since: number; from: Placement };
 
 let clear: Rect = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
@@ -54,6 +57,7 @@ let voice: Voice = "idle";
 let energy = 0;
 
 let pose: Pose = poseAt(0, "idle", 0);
+let sway: Sway = STILLED;
 let blink: Blink = nextBlink(0);
 let mouth: Mouth = CLOSED;
 let running = false;
@@ -93,7 +97,7 @@ function edgeNow(): Edge {
 
 function placementAt(now: number, screen: Screen): Placement | undefined {
   if (act.kind === "away") return undefined;
-  if (act.kind === "resting") return resting(screen);
+  if (act.kind === "resting") return { ...resting(screen), whole: now - act.since < SWAYING };
   const t = (now - act.since) / 1000;
   if (act.kind === "entering") {
     if (t >= PULL_AT && !act.pulled) {
@@ -101,7 +105,7 @@ function placementAt(now: number, screen: Screen): Placement | undefined {
       pull();
     }
     const at = entering(t, act.corner, screen, edgeNow());
-    if (t >= entranceLength(act.corner, screen, edgeNow())) act = { kind: "resting" };
+    if (t >= entranceLength(act.corner, screen, edgeNow())) act = { kind: "resting", since: now };
     return at;
   }
   const at = leaving(t, act.from, screen);
@@ -137,6 +141,7 @@ function enter(one: Figure): void {
   const { screen, rest, scale } = screenOf(one);
   put(one, entering(0, corner, screen, edgeNow()), rest, scale);
   one.mmd.physics?.reset?.();
+  sway = STILLED;
   settle(one.mmd, () => one.rig.pose(pose, STILL));
   canvas.classList.add("shown");
   run();
@@ -166,7 +171,7 @@ function adopt(mmd: MMD, url: string, name: string): void {
   figure = { mmd, rig, view, top, hand, url, name };
   // Called while she was still loading, the island was let open at once: she is simply there.
   if (summoned) {
-    act = { kind: "resting" };
+    act = { kind: "resting", since: performance.now() };
     canvas.classList.add("shown");
     run();
   }
@@ -195,7 +200,8 @@ function prepare(): void {
 }
 
 function draw(now: number, one: Figure): void {
-  const dt = Math.min(0.1, (now - last) / 1000);
+  const since = (now - last) / 1000;
+  const dt = Math.min(0.1, since);
   last = now;
   const t = now / 1000;
   const { screen, rest, scale } = screenOf(one);
@@ -205,7 +211,8 @@ function draw(now: number, one: Figure): void {
   mmd.beforeUpdate();
   put(one, at, rest, scale);
   pose = blendPose(pose, poseAt(t, voice, energy), 1 - Math.exp(-dt * SETTLE));
-  rig.pose(pose, at.body);
+  sway = swayed(sway, at, screen.tall, since);
+  rig.pose(pose, at.body, sway.lean);
   mmd.mesh.updateMatrixWorld(true);
   mmd.update(dt);
   if (over(t, blink)) blink = nextBlink(t);
@@ -232,9 +239,11 @@ function frame(now: number): void {
   requestAnimationFrame(frame);
 }
 
+/// Starting again, she is felt from where she now is, not from where she last went out of sight.
 function run(): void {
   if (running) return;
   running = true;
+  sway = STILLED;
   last = performance.now();
   requestAnimationFrame(frame);
 }

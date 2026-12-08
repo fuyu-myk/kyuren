@@ -853,20 +853,28 @@ answers that window and no other, and serves only files inside the avatars folde
 path or link that leads out of it. A texture named in another case than its file is still found,
 as models made on Windows often name them.
 
-**Drawing.** three.js with `@moeru/three-mmd` and its spring physics, which turns the rigid bodies
-a model was made with into springs for its hair and clothes. The Bullet physics it also offers is
-under the zlib licence, outside section 10's list. Toon shading needs a strong light from the
-front left, or the whole figure falls into its shadow tone and reads grey. Textures are shrunk to
-1024 on a side as they load: a model's own are often many and 2048 square, which would hold half a
-gigabyte of graphics memory for a figure a few hundred points tall.
+**Drawing.** three.js with `@moeru/three-mmd`. Her hair and clothes swing on springs from
+`@pixiv/three-vrm-springbone`, laid along the rigid bodies the model was made with: every bone its
+physics moves is sprung toward the child that carries its chain, kept out of the bodies that only
+follow her bones as the model says they collide, and falls as fast as she does. Clothes are held
+stiffer than hair. The model's joint limits are not kept: a hanging twin tail rests against them,
+so a turn of her head would move it as one rod and crack it out like a whip. The Bullet physics
+`@moeru/three-mmd` also offers is under the zlib licence, outside section 10's list. Toon shading
+needs a strong light from the front left, or the whole figure falls into its shadow tone and reads
+grey. Textures are shrunk to 1024 on a side as they load: a model's own are often many and 2048
+square, which would hold half a gigabyte of graphics memory for a figure a few hundred points tall.
 
 **Motion.** Every frame she breathes, fifteen times a minute, sways and looks about. She leans in
 to listen, tilts her head to think, and nods with her own voice, so what Kyuren is doing reads at a
 glance as it does on the icosahedron. She blinks irregularly, every 2.6 to 5 seconds, a quarter of
 the time halfway and a quarter of the time twice. Her mouth follows the loudness of her own voice,
 quick to open and slower to close, drifting between shapes; the microphone's level comes on the
-same channel, so it moves only while she is the one speaking. Bones and morphs are found by the
-names every MMD model shares: 上半身, 首, 頭, 左腕 and 右腕, and まばたき, あ, い, う, え and お.
+same channel, so it moves only while she is the one speaking. Her upper body gives to what she
+feels as she moves: landing, she bows under her weight and comes back past upright, pushed sideways
+she leans away from the push, and turned quickly she lags behind her hips. It is a damped spring
+felt from how her hips move, given half at the waist and half at the chest, and her head keeps
+steadier than her body, so it trails it. Bones and morphs are found by the names every MMD model
+shares: 上半身, and 上半身2 where a model has one, 首, 頭, 左腕 and 右腕, and まばたき, あ, い, う, え and お.
 
 **Presence.** A summons brings her in. Her head and shoulders come out of a corner chosen at
 random, leaning in from below the screen or hanging down from above it. She leaps for the island
@@ -886,12 +894,14 @@ rest; her world is the model's own units laid over the screen, so her hair's spr
 jumps and her hair is settled wherever she starts out of sight. Her knees bend through the model's
 own leg IK: her hips (センター) are lowered or her feet's IK targets (左足ＩＫ, 右足ＩＫ) moved, and her elbows
 (左ひじ, 右ひじ) bend; the hand she hangs by is found from 左手首 as she holds it up. Her frame is as wide
-as she reaches, measured once as she stands posed with her hair fallen, with a fifth more for hair
-and skirts to swing into, so no model is cut off at its sides. While she stands for Kyuren the
-island draws no icosahedron. A model that will not load within half a minute, or that fails as she
-is drawn, is said in settings with why, and the icosahedron stands in for it until a model is
-chosen again. A failure is put down only to the model that failed, so one still loading when
-another is chosen says nothing of the new one.
+as she reaches, measured once as she stands posed with her hair fallen, with half again for her
+hair to swing into, since twin tails were measured swinging over a third further out than they hang
+as her head turns and nods, so no model is cut off at its sides. Landed, the whole screen stays
+hers for a second and a half while her hair swings on. While she stands for Kyuren the island draws
+no icosahedron. A model that will not load within half a minute, or that fails as she is drawn, is
+said in settings with why, and the icosahedron stands in for it until a model is chosen again. A
+failure is put down only to the model that failed, so one still loading when another is chosen says
+nothing of the new one.
 
 ## 10. Licensing of dependencies
 

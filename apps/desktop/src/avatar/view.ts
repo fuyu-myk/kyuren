@@ -5,9 +5,9 @@ export type Span = { left: number; right: number; top: number };
 /// The part of her world the canvas shows, centred on where she stands.
 export type View = { width: number; height: number };
 
-/// Hair and skirts settle closer in than they swing as she moves: long twin tails were measured
-/// reaching a tenth further out moving than at rest.
-const SWING = 1.2;
+/// Hair and skirts swing out past where they hang: long twin tails were measured reaching over a
+/// third further out than they hang as her head turns and nods.
+const SWING = 1.5;
 const HEADROOM = 1.04;
 
 export function viewOf(span: Span): View {
